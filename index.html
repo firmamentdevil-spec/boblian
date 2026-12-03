@@ -45,10 +45,11 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"No
 .quick-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .quick-row .section-label{margin-bottom:0}
 .cat-timer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:14px}
-.cat-scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;min-width:0}
-.cat-scroll::-webkit-scrollbar{display:none}
-.cat-scroll.dragging{cursor:grabbing}
-.cat-btn{height:34px;padding:0 11px;flex:0 0 auto;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1}
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.cat-btn{height:32px;padding:0 6px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;min-width:0;width:100%;overflow:hidden}
+.cat-label-track{display:flex;align-items:center;justify-content:center;min-width:100%;height:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch}
+.cat-label-track::-webkit-scrollbar{display:none}
+.cat-label-track.dragging{cursor:grabbing}
 .cat-btn.active{background:var(--accent);color:#071018;border-color:var(--accent)}
 .cat-btn.active.rest-cat{background:var(--orange);color:#160b04;border-color:var(--orange)}
 .rest-inline-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:14px}
@@ -142,9 +143,9 @@ input:focus,select:focus{border-color:var(--accent)}
 <div id="tab-log">
 <div class="date-bar-top"><span class="muted">拖曳或點選日期</span><select id="monthSelect" class="month-select" onchange="onMonthChange(this.value)"></select></div>
 <div class="date-strip" id="dateStrip"></div>
-<div class="cat-timer-row" style="margin-bottom:4px;"><div class="section-label" style="margin-bottom:0;">訓練分類（可左右拖曳）</div><div class="section-label" style="margin-bottom:0;text-align:right;">組間碼表</div></div>
+<div class="cat-timer-row" style="margin-bottom:4px;"><div class="section-label" style="margin-bottom:0;">當日訓練分類</div><div class="section-label" style="margin-bottom:0;text-align:right;">組間碼表</div></div>
 <div class="cat-timer-row">
-<div class="cat-scroll" id="catGrid"></div>
+<div class="cat-grid" id="catGrid"></div>
 <div class="timer-box" id="timerBox">
 <div class="timer-num" id="timerDisplay">00:00:00</div>
 <div class="circle-btn-group">
@@ -398,16 +399,21 @@ ctx.save();ctx.clip();
 ctx.fillStyle=white;ctx.beginPath();ctx.ellipse(322,302,32,26,0,0,Math.PI*2);ctx.fill();
 ctx.restore();
 ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(334,292);ctx.lineTo(320,295);ctx.moveTo(336,308);ctx.lineTo(321,308);ctx.lineWidth=6;ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(334,292);ctx.lineTo(320,295);ctx.moveTo(336,308);ctx.lineTo(321,308);ctx.lineWidth=6;ctx.stroke();
 ctx.beginPath();
 ctx.moveTo(212,126);ctx.quadraticCurveTo(206,52,228,48);ctx.quadraticCurveTo(256,46,282,86);
-ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(222,114);ctx.quadraticCurveTo(220,70,232,68);ctx.quadraticCurveTo(248,68,266,92);
+ctx.fillStyle=orange;ctx.fill();
+ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(222,114);ctx.quadraticCurveTo(220,70,232,68);ctx.quadraticCurveTo(248,68,266,92);
 ctx.fillStyle=pink;ctx.fill();ctx.lineWidth=6;ctx.stroke();
 ctx.beginPath();
 ctx.moveTo(336,74);ctx.quadraticCurveTo(364,30,384,34);ctx.quadraticCurveTo(402,38,396,106);
-ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(350,82);ctx.quadraticCurveTo(368,52,378,54);ctx.quadraticCurveTo(388,58,384,96);
+ctx.fillStyle=orange;ctx.fill();
+ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(350,82);ctx.quadraticCurveTo(368,52,378,54);ctx.quadraticCurveTo(388,58,384,96);
 ctx.fillStyle=pink;ctx.fill();ctx.lineWidth=6;ctx.stroke();
 ctx.beginPath();
 ctx.ellipse(314,162,116,96,-0.08,0,Math.PI*2);
@@ -606,7 +612,8 @@ function loadDB(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')
 let db=cleanEmptyRecords(loadDB());
 let selectedDate=formatToday();
 let activeCategory=db[selectedDate]?.category||'重量訓練';
-let didDragStrip=false,didDragCatScroll=false,didDragOverview=false;
+let didDragStrip=false,didDragOverview=false;
+const draggedTrackSet=new WeakSet();
 const expandedOverviewDates=new Set();
 let editingItemKey='';
 function saveDB(){
@@ -676,15 +683,49 @@ renderMonthOptions();
 setTimeout(scrollActiveDateIntoView,0);
 }
 function handleChipClick(d){if(didDragStrip){didDragStrip=false;return}selectDate(d)}
-function handleCatClick(cat){if(didDragCatScroll){didDragCatScroll=false;return}setCategory(cat)}
-(function enableCatDrag(){
-const scroll=document.getElementById('catGrid');
-if(!scroll)return;
+function bindCatLabelDrags(){
+const tracks=[...document.querySelectorAll('#catGrid .cat-label-track')];
+tracks.forEach(track=>{
+if(track.dataset.dragBound)return;
+track.dataset.dragBound='1';
 let isDown=false,startX=0,startScrollLeft=0;
-scroll.addEventListener('mousedown',e=>{isDown=true;didDragCatScroll=false;scroll.classList.add('dragging');startX=e.pageX-scroll.offsetLeft;startScrollLeft=scroll.scrollLeft});
-window.addEventListener('mouseup',()=>{if(!isDown)return;isDown=false;scroll.classList.remove('dragging');setTimeout(()=>{didDragCatScroll=false},0)});
-scroll.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();const x=e.pageX-scroll.offsetLeft,walk=(x-startX)*1.2;if(Math.abs(walk)>4)didDragCatScroll=true;scroll.scrollLeft=startScrollLeft-walk});
-})();
+track.addEventListener('mousedown',e=>{
+if(track.scrollWidth<=track.clientWidth+1)return;
+isDown=true;draggedTrackSet.delete(track);track.classList.add('dragging');
+startX=e.pageX-track.offsetLeft;startScrollLeft=track.scrollLeft;
+});
+window.addEventListener('mouseup',()=>{
+if(!isDown)return;isDown=false;track.classList.remove('dragging');
+setTimeout(()=>draggedTrackSet.delete(track),0);
+});
+track.addEventListener('mousemove',e=>{
+if(!isDown)return;
+const x=e.pageX-track.offsetLeft,walk=(x-startX)*1.2;
+if(Math.abs(walk)>3)draggedTrackSet.add(track);
+track.scrollLeft=startScrollLeft-walk;
+});
+track.addEventListener('touchstart',e=>{
+if(track.scrollWidth<=track.clientWidth+1||!e.touches.length)return;
+isDown=true;draggedTrackSet.delete(track);
+startX=e.touches[0].pageX;startScrollLeft=track.scrollLeft;
+},{passive:true});
+track.addEventListener('touchmove',e=>{
+if(!isDown||!e.touches.length)return;
+const walk=(e.touches[0].pageX-startX)*1.15;
+if(Math.abs(walk)>3)draggedTrackSet.add(track);
+track.scrollLeft=startScrollLeft-walk;
+},{passive:true});
+track.addEventListener('touchend',()=>{
+isDown=false;
+setTimeout(()=>draggedTrackSet.delete(track),0);
+});
+});
+}
+function handleCatBtnClick(btn,cat){
+const track=btn?btn.querySelector('.cat-label-track'):null;
+if(track&&draggedTrackSet.has(track)){draggedTrackSet.delete(track);return}
+setCategory(cat);
+}
 (function enableStripDrag(){
 const strip=document.getElementById('dateStrip');
 if(!strip)return;
@@ -714,8 +755,9 @@ if(!grid)return;
 grid.innerHTML=CATEGORIES.map(cat=>{
 const isRestCat=isRestCategory(cat);
 const activeClass=currentCat===cat?(isRestCat?'active rest-cat':'active'):'';
-return `<button type="button" class="cat-btn ${isRestCat?'rest-cat':''} ${activeClass}" onclick="handleCatClick('${cat}')">${cat}</button>`;
+return `<button type="button" class="cat-btn ${isRestCat?'rest-cat':''} ${activeClass}" onclick="handleCatBtnClick(this,'${cat}')"><span class="cat-label-track">${cat}</span></button>`;
 }).join('');
+bindCatLabelDrags();
 const isRest=isRestCategory(currentCat);
 const restCard=document.getElementById('restCard');
 if(restCard)restCard.classList.toggle('hidden',!isRest);
