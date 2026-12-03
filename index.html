@@ -44,12 +44,11 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"No
 .section-label{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;letter-spacing:0.4px}
 .quick-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .quick-row .section-label{margin-bottom:0}
-.cat-timer-row{display:grid;grid-template-columns:1fr 1.15fr;gap:8px;align-items:stretch;margin-bottom:14px}
-.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
-.cat-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 6px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;line-height:1.2;min-width:0}
-.cat-btn.rest-scroll-btn{display:block;overflow-x:auto;white-space:nowrap;scrollbar-width:none;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch}
-.cat-btn.rest-scroll-btn::-webkit-scrollbar{display:none}
-.cat-btn.rest-scroll-btn.dragging{cursor:grabbing}
+.cat-timer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:14px}
+.cat-scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;min-width:0}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-scroll.dragging{cursor:grabbing}
+.cat-btn{height:34px;padding:0 11px;flex:0 0 auto;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1}
 .cat-btn.active{background:var(--accent);color:#071018;border-color:var(--accent)}
 .cat-btn.active.rest-cat{background:var(--orange);color:#160b04;border-color:var(--orange)}
 .rest-inline-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:14px}
@@ -114,11 +113,11 @@ input:focus,select:focus{border-color:var(--accent)}
 .recovery-box{background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.3);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .recovery-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(143,163,184,0.18);font-size:12px}
 .recovery-item:first-child{border-top:none;padding-top:0}
-.timer-box{display:grid;grid-template-columns:minmax(0,1fr) 26px;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(34,211,238,0.12),rgba(163,230,53,0.08));border:1px solid rgba(34,211,238,0.3);border-radius:12px;min-height:78px;padding:8px 8px 8px 10px;min-width:0;width:100%}
-.timer-num{width:100%;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5.6vw,27px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;text-align:center;letter-spacing:0.2px}
-.circle-btn-group{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0}
-.circle-icon-btn{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;cursor:pointer;padding:0;line-height:1}
-.circle-icon-btn svg{width:12px;height:12px;display:block}
+.timer-box{display:inline-grid;grid-template-columns:auto 20px;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(34,211,238,0.12),rgba(163,230,53,0.08));border:1px solid rgba(34,211,238,0.3);border-radius:10px;height:44px;padding:4px 6px 4px 8px;width:max-content}
+.timer-num{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;text-align:center;letter-spacing:0.2px}
+.circle-btn-group{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex-shrink:0}
+.circle-icon-btn{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;cursor:pointer;padding:0;line-height:1}
+.circle-icon-btn svg{width:9px;height:9px;display:block}
 .chart-wrap{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:10px}
 .chart-legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
 .legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
@@ -136,16 +135,16 @@ input:focus,select:focus{border-color:var(--accent)}
 </head>
 <body>
 <div class="topbar">
-<div class="topbar-title"><span>運動紀錄</span><span class="local-badge" id="syncStatusBadge">純本機儲存</span></div>
+<div class="topbar-title"><span>運動紀錄</span><span class="local-badge">純本機儲存</span></div>
 <div style="display:flex;align-items:center;gap:6px;"><button type="button" class="install-top-btn" id="topInstallBtn" onclick="installPWAApp()">安裝 App</button><span class="muted" id="activeDateText"></span></div>
 </div>
 <div class="container">
 <div id="tab-log">
 <div class="date-bar-top"><span class="muted">拖曳或點選日期</span><select id="monthSelect" class="month-select" onchange="onMonthChange(this.value)"></select></div>
 <div class="date-strip" id="dateStrip"></div>
-<div class="cat-timer-row" style="margin-bottom:6px;"><div class="section-label" style="margin-bottom:0;">當日訓練分類</div><div class="section-label" style="margin-bottom:0;text-align:right;">組間碼表</div></div>
+<div class="cat-timer-row" style="margin-bottom:4px;"><div class="section-label" style="margin-bottom:0;">訓練分類（可左右拖曳）</div><div class="section-label" style="margin-bottom:0;text-align:right;">組間碼表</div></div>
 <div class="cat-timer-row">
-<div class="cat-grid" id="catGrid"></div>
+<div class="cat-scroll" id="catGrid"></div>
 <div class="timer-box" id="timerBox">
 <div class="timer-num" id="timerDisplay">00:00:00</div>
 <div class="circle-btn-group">
@@ -191,8 +190,8 @@ input:focus,select:focus{border-color:var(--accent)}
 <div class="card">
 <div class="card-title" style="margin-bottom:8px;">本機儲存鍵復原區</div>
 <div class="recovery-box">
-<div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">偵測到此瀏覽器中的紀錄鍵值</div>
-<div class="muted" style="margin-bottom:8px;">若按同步後畫面變空，可在此找回「純本機」或先前「同步金鑰」底下的紀錄並合併/還原。</div>
+<div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">偵測到此瀏覽器中的本機紀錄</div>
+<div class="muted" style="margin-bottom:8px;">若先前曾切換過儲存鍵，可在此一鍵復原並合併回目前本機紀錄。</div>
 <div id="storageCandidatesList"><div class="muted">掃描中...</div></div>
 </div>
 <div class="card-title" style="margin-bottom:8px;">安裝到手機與 App 圖示</div>
@@ -208,17 +207,13 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 </div>
 </div>
-<div class="card-title">跨裝置同步與本機備份</div>
-<p class="muted" style="line-height:1.6;margin:8px 0 12px;">預設資料存於裝置本機<code>localStorage</code>；設定「同步金鑰」可在同瀏覽器/同源分頁即時同步，並可透過「複製同步碼 / 貼上同步碼」將紀錄與自訂動作合併到另一台裝置。</p>
-<div style="display:flex;gap:8px;margin-bottom:10px;"><input type="text" id="syncKeyInput" placeholder="輸入同步金鑰（留白＝純本機）" onchange="onSyncKeyChange(this.value)"/><button type="button" class="btn btn-ghost btn-pill-label" style="white-space:nowrap;" onclick="syncNowFromStorage()">立即同步</button></div>
+<div class="card-title">本機資料匯出與匯入</div>
+<p class="muted" style="line-height:1.6;margin:8px 0 12px;">所有紀錄與自訂動作皆存於裝置本機 <code>localStorage</code>；可使用「匯出 JSON」備份或「匯入 JSON」還原。</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-<button type="button" class="btn btn-primary btn-pill-label" onclick="copySyncBundle()">複製同步碼</button>
-<button type="button" class="btn btn-ghost btn-pill-label" onclick="pasteSyncBundle()">貼上同步碼並合併</button>
-<button type="button" class="btn btn-ghost btn-pill-label" onclick="exportJSON()">匯出 JSON</button>
+<button type="button" class="btn btn-primary btn-pill-label" onclick="exportJSON()">匯出 JSON</button>
 <label class="btn btn-ghost btn-pill-label" style="cursor:pointer;">匯入 JSON<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"/></label>
 <button type="button" class="btn btn-ghost btn-pill-label" style="color:var(--danger);" onclick="clearAllData()">清空本機資料</button>
 </div>
-<textarea id="syncCodeBox" rows="3" placeholder="同步碼（或貼上從另一台裝置複製的同步碼）" style="width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 10px;font-size:11px;resize:vertical;"></textarea>
 <pre id="jsonPreview" style="margin-top:12px;background:var(--surface-2);padding:10px;border-radius:10px;font-size:11px;max-height:220px;overflow:auto;color:var(--muted);"></pre>
 </div>
 </div>
@@ -240,7 +235,6 @@ const DEFAULT_EXERCISE_POOL={
 '低強度/休息':[]
 };
 const STORAGE_KEY='personal_workout_log_v1';
-const SYNC_KEY_STORAGE='personal_workout_sync_key_v1';
 const CUSTOM_POOL_KEY='personal_workout_custom_pool_v1';
 const WK_NAMES=['日','一','二','三','四','五','六'];
 let deferredInstallPrompt=null;
@@ -561,13 +555,11 @@ cleaned[d]={category:item.category||(restMarked?'低強度/休息':'重量訓練
 });
 return cleaned;
 }
-function getSyncKey(){try{return localStorage.getItem(SYNC_KEY_STORAGE)||''}catch{return''}}
-function getEffectiveStorageKey(){const sk=getSyncKey().trim();return sk?`${STORAGE_KEY}__sync_${encodeURIComponent(sk)}`:STORAGE_KEY}
 function describeStorageKey(key){
-if(key===STORAGE_KEY)return '純本機（未設同步金鑰）';
+if(key===STORAGE_KEY)return '純本機主紀錄';
 const prefix=`${STORAGE_KEY}__sync_`;
 if(key.startsWith(prefix)){
-try{return `同步金鑰：${decodeURIComponent(key.slice(prefix.length))}`}catch{return key}
+try{return `先前同步鍵：${decodeURIComponent(key.slice(prefix.length))}`}catch{return key}
 }
 return key;
 }
@@ -577,7 +569,7 @@ try{
 for(let i=0;i<localStorage.length;i++){
 const k=localStorage.key(i);
 if(!k||(!k.startsWith(STORAGE_KEY)&&k!==STORAGE_KEY))continue;
-if(k===SYNC_KEY_STORAGE||k===CUSTOM_POOL_KEY)continue;
+if(k===CUSTOM_POOL_KEY)continue;
 try{
 const parsed=JSON.parse(localStorage.getItem(k)||'{}');
 const cleaned=cleanEmptyRecords(parsed);
@@ -593,10 +585,9 @@ const box=document.getElementById('storageCandidatesList');
 if(!box)return;
 const list=scanAllStorageCandidates();
 if(!list.length){box.innerHTML='<div class="muted">目前未掃描到其他含紀錄的本機鍵值。</div>';return}
-const curKey=getEffectiveStorageKey();
 box.innerHTML=list.map(item=>{
-const isCurrent=item.key===curKey;
-return `<div class="recovery-item"><div><strong>${escAttr(item.label)}</strong> <span class="muted">（${item.dayCount} 天紀錄）</span>${isCurrent?'<span class="local-badge" style="margin-left:4px;">目前使用中</span>':''}</div><button type="button" class="btn btn-primary rect-sm-btn" onclick="restoreCandidate('${escAttr(item.key)}')">一鍵復原</button></div>`;
+const isMain=item.key===STORAGE_KEY;
+return `<div class="recovery-item"><div><strong>${escAttr(item.label)}</strong> <span class="muted">（${item.dayCount} 天紀錄）</span>${isMain?'<span class="local-badge" style="margin-left:4px;">目前主紀錄</span>':''}</div>${isMain?'':`<button type="button" class="btn btn-primary rect-sm-btn" onclick="restoreCandidate('${escAttr(item.key)}')">一鍵復原</button>`}</div>`;
 }).join('');
 }
 function restoreCandidate(sourceKey){
@@ -606,68 +597,22 @@ const restored=cleanEmptyRecords(raw);
 if(!Object.keys(restored).length)return alert('該鍵值內無可復原的紀錄');
 db={...restored,...db};
 saveDB();
-const prefix=`${STORAGE_KEY}__sync_`;
-if(sourceKey===STORAGE_KEY){
-localStorage.removeItem(SYNC_KEY_STORAGE);
-}else if(sourceKey.startsWith(prefix)){
-try{localStorage.setItem(SYNC_KEY_STORAGE,decodeURIComponent(sourceKey.slice(prefix.length)))}catch{}
-}
-syncNowFromStorage();
-alert(`已復原 ${Object.keys(restored).length} 天的紀錄`);
+activeCategory=db[selectedDate]?.category||'重量訓練';
+renderAll();
+alert(`已復原並合併 ${Object.keys(restored).length} 天的紀錄`);
 }catch{alert('復原失敗')}
 }
-function updateSyncBadge(){
-const badge=document.getElementById('syncStatusBadge');
-const sk=getSyncKey().trim();
-if(badge)badge.textContent=sk?`同步：${sk}`:'純本機';
-const keyInput=document.getElementById('syncKeyInput');
-if(keyInput&&document.activeElement!==keyInput)keyInput.value=sk;
-}
-function onSyncKeyChange(val){
-try{
-const trimmed=String(val||'').trim();
-if(trimmed)localStorage.setItem(SYNC_KEY_STORAGE,trimmed);
-else localStorage.removeItem(SYNC_KEY_STORAGE);
-}catch{}
-db=cleanEmptyRecords(loadDB());
-activeCategory=db[selectedDate]?.category||'重量訓練';
-updateSyncBadge();renderAll();
-}
-function loadDB(){try{return JSON.parse(localStorage.getItem(getEffectiveStorageKey())||'{}')}catch{return{}}}
+function loadDB(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch{return{}}}
 let db=cleanEmptyRecords(loadDB());
 let selectedDate=formatToday();
 let activeCategory=db[selectedDate]?.category||'重量訓練';
-let didDragStrip=false,didDragRestBtn=false,didDragOverview=false;
+let didDragStrip=false,didDragCatScroll=false,didDragOverview=false;
 const expandedOverviewDates=new Set();
 let editingItemKey='';
-const broadcastChannel=('BroadcastChannel' in window)?new BroadcastChannel('personal_workout_sync_channel_v1'):null;
-if(broadcastChannel){
-broadcastChannel.onmessage=event=>{
-const data=event?.data;
-if(!data||data.storageKey!==getEffectiveStorageKey())return;
-const incoming=cleanEmptyRecords(data.db||{});
-if(Object.keys(incoming).length>0||Object.keys(db).length===0)db=incoming;
-if(data.customPool)saveCustomPool(mergeCustomPools(customExercisePool,data.customPool));
-activeCategory=db[selectedDate]?.category||'重量訓練';
-renderAll();
-};
-}
 function saveDB(){
-const key=getEffectiveStorageKey();
-try{localStorage.setItem(key,JSON.stringify(db))}catch{}
-if(broadcastChannel){try{broadcastChannel.postMessage({storageKey:key,db,customPool:customExercisePool})}catch{}}
+try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch{}
 renderJSONPreview();renderStorageCandidates();
 }
-function syncNowFromStorage(){
-const loaded=cleanEmptyRecords(loadDB());
-if(Object.keys(loaded).length>0||Object.keys(db).length===0)db=loaded;
-customExercisePool=loadCustomPool();
-activeCategory=db[selectedDate]?.category||'重量訓練';
-updateSyncBadge();renderAll();
-}
-window.addEventListener('storage',e=>{if(e.key===getEffectiveStorageKey()||e.key===SYNC_KEY_STORAGE||e.key===CUSTOM_POOL_KEY)syncNowFromStorage()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNowFromStorage()});
-window.addEventListener('focus',()=>syncNowFromStorage());
 function getMonthDates(ym){
 const parts=String(ym||'').split('-');
 const y=Number(parts[0])||new Date().getFullYear();
@@ -731,16 +676,15 @@ renderMonthOptions();
 setTimeout(scrollActiveDateIntoView,0);
 }
 function handleChipClick(d){if(didDragStrip){didDragStrip=false;return}selectDate(d)}
-function handleRestBtnClick(cat){if(didDragRestBtn){didDragRestBtn=false;return}setCategory(cat)}
-function bindRestBtnDrag(){
-const btn=document.getElementById('restCatBtn');
-if(!btn||btn.dataset.dragBound)return;
-btn.dataset.dragBound='1';
+function handleCatClick(cat){if(didDragCatScroll){didDragCatScroll=false;return}setCategory(cat)}
+(function enableCatDrag(){
+const scroll=document.getElementById('catGrid');
+if(!scroll)return;
 let isDown=false,startX=0,startScrollLeft=0;
-btn.addEventListener('mousedown',e=>{isDown=true;didDragRestBtn=false;btn.classList.add('dragging');startX=e.pageX-btn.offsetLeft;startScrollLeft=btn.scrollLeft});
-window.addEventListener('mouseup',()=>{if(!isDown)return;isDown=false;btn.classList.remove('dragging');setTimeout(()=>{didDragRestBtn=false},0)});
-btn.addEventListener('mousemove',e=>{if(!isDown)return;const x=e.pageX-btn.offsetLeft,walk=(x-startX)*1.2;if(Math.abs(walk)>4)didDragRestBtn=true;btn.scrollLeft=startScrollLeft-walk});
-}
+scroll.addEventListener('mousedown',e=>{isDown=true;didDragCatScroll=false;scroll.classList.add('dragging');startX=e.pageX-scroll.offsetLeft;startScrollLeft=scroll.scrollLeft});
+window.addEventListener('mouseup',()=>{if(!isDown)return;isDown=false;scroll.classList.remove('dragging');setTimeout(()=>{didDragCatScroll=false},0)});
+scroll.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();const x=e.pageX-scroll.offsetLeft,walk=(x-startX)*1.2;if(Math.abs(walk)>4)didDragCatScroll=true;scroll.scrollLeft=startScrollLeft-walk});
+})();
 (function enableStripDrag(){
 const strip=document.getElementById('dateStrip');
 if(!strip)return;
@@ -770,11 +714,8 @@ if(!grid)return;
 grid.innerHTML=CATEGORIES.map(cat=>{
 const isRestCat=isRestCategory(cat);
 const activeClass=currentCat===cat?(isRestCat?'active rest-cat':'active'):'';
-return isRestCat
-?`<button type="button" id="restCatBtn" class="cat-btn rest-scroll-btn ${activeClass}" onclick="handleRestBtnClick('${cat}')">${cat}</button>`
-:`<button type="button" class="cat-btn ${activeClass}" onclick="setCategory('${cat}')">${cat}</button>`;
+return `<button type="button" class="cat-btn ${isRestCat?'rest-cat':''} ${activeClass}" onclick="handleCatClick('${cat}')">${cat}</button>`;
 }).join('');
-bindRestBtnDrag();
 const isRest=isRestCategory(currentCat);
 const restCard=document.getElementById('restCard');
 if(restCard)restCard.classList.toggle('hidden',!isRest);
@@ -1061,7 +1002,6 @@ container.innerHTML=`<div class="chart-wrap"><div class="chart-legend"><span><i 
 function buildBackupPayload(){
 return {
 version:2,
-syncKey:getSyncKey().trim()||null,
 updatedAt:new Date().toISOString(),
 data:db,
 customPool:sanitizeCustomPool(customExercisePool)
@@ -1081,25 +1021,6 @@ function renderJSONPreview(){
 const el=document.getElementById('jsonPreview');
 if(el)el.textContent=JSON.stringify(buildBackupPayload(),null,2);
 }
-function copySyncBundle(){
-const payload=JSON.stringify(buildBackupPayload());
-const box=document.getElementById('syncCodeBox');
-if(box)box.value=payload;
-if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(payload).then(()=>alert('已複製同步碼（含自訂動作）')).catch(()=>alert('已填入下方同步碼欄位，請手動複製'));
-else alert('已填入下方同步碼欄位，請手動複製');
-}
-function pasteSyncBundle(){
-const box=document.getElementById('syncCodeBox'),raw=box?box.value.trim():'';
-if(!raw)return alert('請先在同步碼欄位貼上同步碼');
-try{
-const parsed=JSON.parse(raw);
-const bundle=extractImportedBundle(parsed);
-if(!bundle)throw new Error();
-db={...bundle.data,...db};
-saveCustomPool(mergeCustomPools(customExercisePool,bundle.customPool));
-saveDB();renderAll();alert('已合併紀錄與自訂動作（既有本機紀錄已保留）');
-}catch{alert('同步碼格式不正確')}
-}
 function exportJSON(){
 const blob=new Blob([JSON.stringify(buildBackupPayload(),null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob);
@@ -1118,13 +1039,13 @@ const bundle=extractImportedBundle(parsed);
 if(!bundle)throw new Error();
 db={...bundle.data,...db};
 saveCustomPool(mergeCustomPools(customExercisePool,bundle.customPool));
-saveDB();renderAll();alert('已合併匯入備份資料與自訂動作');
+saveDB();renderAll();alert('已匯入備份資料與自訂動作');
 }catch{alert('JSON 格式不正確')}
 };
 reader.readAsText(file);event.target.value='';
 }
 function clearAllData(){
-if(!confirm('確定要清空目前儲存鍵底下的運動紀錄嗎？建議先匯出備份。'))return;
+if(!confirm('確定要清空本機所有運動紀錄嗎？建議先匯出備份。'))return;
 db={};saveDB();renderAll();
 }
 function switchTab(tabId,btn){
@@ -1162,7 +1083,7 @@ syncStopwatchUI();
 }
 function renderAll(){
 try{
-updateSyncBadge();renderStorageCandidates();renderDateStrip();renderCategories();renderDayEntries();
+renderStorageCandidates();renderDateStrip();renderCategories();renderDayEntries();
 renderOverview();renderLibrary();renderChartExerciseOptions();renderJSONPreview();
 }catch(err){document.body.innerHTML=`<div style="padding:20px;color:#eef4fa;font-family:sans-serif;">渲染發生錯誤：${err&&err.message?err.message:err}</div>`}
 }
