@@ -44,7 +44,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"No
 .section-label{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;letter-spacing:0.4px}
 .quick-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .quick-row .section-label{margin-bottom:0}
-.cat-timer-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;margin-bottom:14px}
+.cat-timer-row{display:grid;grid-template-columns:1fr 1.15fr;gap:8px;align-items:stretch;margin-bottom:14px}
 .cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
 .cat-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 6px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;line-height:1.2;min-width:0}
 .cat-btn.rest-scroll-btn{display:block;overflow-x:auto;white-space:nowrap;scrollbar-width:none;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch}
@@ -59,8 +59,13 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"No
 .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
 .card-title{font-size:15px;font-weight:700}
 .pill-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
-.pill{background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer}
+.pill{background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .pill:hover{border-color:var(--accent)}
+.pill-del{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:0;line-height:1}
+.pill-del:hover{color:var(--danger)}
+.lib-cat-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.lib-add-row{display:flex;gap:6px;margin-bottom:10px}
+.lib-add-row input{padding:7px 9px;font-size:12px;border-radius:8px}
 .row-3{display:grid;grid-template-columns:52px 1fr 1fr 28px;gap:6px;align-items:center;margin-bottom:8px}
 .del-set-btn{background:none;border:1px solid var(--border);color:var(--danger);border-radius:8px;height:34px;width:28px;font-size:12px;cursor:pointer;padding:0}
 input,select{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 10px;font-size:14px;outline:none}
@@ -96,6 +101,9 @@ input:focus,select:focus{border-color:var(--accent)}
 .overview-sub-title{font-weight:700;font-size:12px;color:var(--text);min-width:0;flex:1}
 .ov-ex-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .ov-ex-head input{padding:6px 8px;font-size:12px;font-weight:700;border-radius:8px}
+.ov-date-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.ov-date-row label{font-size:11px;color:var(--muted);white-space:nowrap}
+.ov-date-row input[type="date"]{padding:5px 8px;font-size:12px;border-radius:8px;flex:1}
 .ov-set-row{display:grid;grid-template-columns:42px 1fr 1fr 26px;gap:5px;align-items:center;margin-bottom:5px}
 .ov-set-row input{padding:6px 7px;font-size:12px;border-radius:7px}
 .ov-set-row .del-set-btn{height:28px;width:26px}
@@ -104,7 +112,7 @@ input:focus,select:focus{border-color:var(--accent)}
 .app-icon-frame{width:76px;height:76px;border-radius:16px;overflow:hidden;flex-shrink:0;background:repeating-conic-gradient(#243242 0% 25%,#16202c 0% 50%) 50%/12px 12px;display:flex;align-items:center;justify-content:center}
 .app-icon-img{width:100%;height:100%;object-fit:contain;display:block}
 .timer-box{display:grid;grid-template-columns:minmax(0,1fr) 26px;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(34,211,238,0.12),rgba(163,230,53,0.08));border:1px solid rgba(34,211,238,0.3);border-radius:12px;min-height:78px;padding:8px 8px 8px 10px;min-width:0;width:100%}
-.timer-num{width:100%;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,7vw,34px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;text-align:center;letter-spacing:0.4px}
+.timer-num{width:100%;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5.6vw,27px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;text-align:center;letter-spacing:0.2px}
 .circle-btn-group{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0}
 .circle-icon-btn{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;cursor:pointer;padding:0;line-height:1}
 .circle-icon-btn svg{width:12px;height:12px;display:block}
@@ -136,7 +144,7 @@ input:focus,select:focus{border-color:var(--accent)}
 <div class="cat-timer-row">
 <div class="cat-grid" id="catGrid"></div>
 <div class="timer-box" id="timerBox">
-<div class="timer-num" id="timerDisplay">00:00</div>
+<div class="timer-num" id="timerDisplay">00:00:00</div>
 <div class="circle-btn-group">
 <button type="button" class="btn btn-primary circle-icon-btn" id="timerToggleBtn" title="開始 / 暫停" onclick="toggleTimer()">▶</button>
 <button type="button" class="btn btn-ghost circle-icon-btn" title="歸零重設" aria-label="歸零重設" onclick="resetTimer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg></button>
@@ -162,12 +170,12 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 <div id="tab-overview" class="hidden">
 <div class="card">
-<div class="card-header"><div class="card-title" style="margin-bottom:0;">歷史總覽</div><span class="muted">點選展開明細 · 項目右上可修改</span></div>
+<div class="card-header"><div class="card-title" style="margin-bottom:0;">歷史總覽</div><span class="muted">點選展開明細 · 項目右上可修改日期</span></div>
 <div class="overview-scroll-wrap" id="overviewScrollWrap"><div id="overviewList"></div></div>
 </div>
 </div>
 <div id="tab-library" class="hidden">
-<div class="card"><div class="card-title" style="margin-bottom:8px;">分類動作庫</div><div id="libraryList"></div></div>
+<div class="card"><div class="card-header"><div class="card-title" style="margin-bottom:0;">分類動作庫</div><span class="muted">可為各分類新增動作</span></div><div id="libraryList"></div></div>
 </div>
 <div id="tab-chart" class="hidden">
 <div class="card">
@@ -192,7 +200,7 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 </div>
 <div class="card-title">跨裝置同步與本機備份</div>
-<p class="muted" style="line-height:1.6;margin:8px 0 12px;">預設資料存於裝置本機<code>localStorage</code>；設定「同步金鑰」可在同瀏覽器/同源分頁即時同步，並可透過「複製同步碼 / 貼上同步碼」快速在手機與電腦版網頁間同步紀錄。</p>
+<p class="muted" style="line-height:1.6;margin:8px 0 12px;">預設資料存於裝置本機<code>localStorage</code>；設定「同步金鑰」可在同瀏覽器/同源分頁即時同步，並可透過「複製同步碼 / 貼上同步碼」將紀錄與自訂動作一併同步到另一台裝置。</p>
 <div style="display:flex;gap:8px;margin-bottom:10px;"><input type="text" id="syncKeyInput" placeholder="輸入同步金鑰（例如：my-surf-gym）" onchange="onSyncKeyChange(this.value)"/><button type="button" class="btn btn-ghost btn-pill-label" style="white-space:nowrap;" onclick="syncNowFromStorage()">立即同步</button></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
 <button type="button" class="btn btn-primary btn-pill-label" onclick="copySyncBundle()">複製同步碼</button>
@@ -215,7 +223,7 @@ input:focus,select:focus{border-color:var(--accent)}
 </nav>
 <script>
 const CATEGORIES=['重量訓練','衝浪訓練','高強度間接','有氧訓練','低強度/休息'];
-const EXERCISE_POOL={
+const DEFAULT_EXERCISE_POOL={
 '重量訓練':['槓鈴握推','槓鈴深蹲','槓鈴肩推','槓鈴RDL','槓鈴大腿側蹲','啞鈴坐式肩推','啞鈴胸推','滑輪下拉(機械)','水平划船(機械)','肩側部(機械)','捲腹(重訓椅&懸吊)','引體向上'],
 '衝浪訓練':['啞鈴肩推(滑水)','趴式Y式啞鈴','滑輪側腹轉體','滑輪下拉划水','地雷管爆發上推','地雷管單手肩推','地雷管軀幹旋轉','單腿RDL','哥本哈根側棒式'],
 '高強度間接':['槓鈴分腿蹲','啞鈴肩推(滑水)','啞鈴反向飛鳥(Y式)','大腿寬內外收(機械)','直臂下拉(機械)','肩推深蹲(複合)','單腿RDL','捲腹(重訓椅&懸吊)','地雷管爆發上推','跑步'],
@@ -224,9 +232,92 @@ const EXERCISE_POOL={
 };
 const STORAGE_KEY='personal_workout_log_v1';
 const SYNC_KEY_STORAGE='personal_workout_sync_key_v1';
+const CUSTOM_POOL_KEY='personal_workout_custom_pool_v1';
 const WK_NAMES=['日','一','二','三','四','五','六'];
 let deferredInstallPrompt=null;
 const iconCache={};
+function sanitizeCustomPool(rawPool){
+const cleaned={};
+if(!rawPool||typeof rawPool!=='object'||Array.isArray(rawPool))return cleaned;
+CATEGORIES.forEach(cat=>{
+if(isRestCategory(cat))return;
+const defaults=new Set(DEFAULT_EXERCISE_POOL[cat]||[]);
+const items=Array.isArray(rawPool[cat])?rawPool[cat]:[];
+const valid=[...new Set(items.map(x=>String(x||'').trim()).filter(x=>x&&!defaults.has(x)))];
+if(valid.length)cleaned[cat]=valid;
+});
+return cleaned;
+}
+function mergeCustomPools(basePool,extraPool){
+const a=sanitizeCustomPool(basePool);
+const b=sanitizeCustomPool(extraPool);
+const merged={};
+CATEGORIES.forEach(cat=>{
+if(isRestCategory(cat))return;
+const defaults=new Set(DEFAULT_EXERCISE_POOL[cat]||[]);
+const combined=[...(a[cat]||[]),...(b[cat]||[])].filter(x=>x&&!defaults.has(x));
+const unique=[...new Set(combined)];
+if(unique.length)merged[cat]=unique;
+});
+return merged;
+}
+function loadCustomPool(){
+try{
+const parsed=JSON.parse(localStorage.getItem(CUSTOM_POOL_KEY)||'{}');
+return sanitizeCustomPool(parsed);
+}catch{return{}}
+}
+function saveCustomPool(pool){
+customExercisePool=sanitizeCustomPool(pool);
+try{localStorage.setItem(CUSTOM_POOL_KEY,JSON.stringify(customExercisePool))}catch{}
+renderJSONPreview();
+}
+let customExercisePool=loadCustomPool();
+function getCategoryExercises(cat){
+const base=DEFAULT_EXERCISE_POOL[cat]||[];
+const extra=Array.isArray(customExercisePool[cat])?customExercisePool[cat]:[];
+return getSortedUniqueExercises([...base,...extra]);
+}
+function isCustomExercise(cat,name){
+const extra=Array.isArray(customExercisePool[cat])?customExercisePool[cat]:[];
+return extra.includes(name);
+}
+function openAddExerciseForm(cat){
+const encoded=encodeURIComponent(cat);
+const row=document.getElementById(`lib-add-row-${encoded}`);
+if(!row)return;
+row.classList.toggle('hidden');
+if(!row.classList.contains('hidden')){
+const inp=row.querySelector('input');
+if(inp)inp.focus();
+}
+}
+function addExerciseToLibrary(cat){
+const encoded=encodeURIComponent(cat);
+const row=document.getElementById(`lib-add-row-${encoded}`);
+const inp=row?row.querySelector('input'):null;
+const name=inp?inp.value.trim():'';
+if(!name)return alert('請輸入新動作名稱');
+const existing=getCategoryExercises(cat);
+if(existing.includes(name))return alert('此分類已有相同動作');
+const nextPool=sanitizeCustomPool(customExercisePool);
+if(!Array.isArray(nextPool[cat]))nextPool[cat]=[];
+nextPool[cat].push(name);
+saveCustomPool(nextPool);
+if(inp)inp.value='';
+renderLibrary();
+renderCategories();
+}
+function removeCustomExercise(cat,name,event){
+if(event)event.stopPropagation();
+const nextPool=sanitizeCustomPool(customExercisePool);
+if(!Array.isArray(nextPool[cat]))return;
+nextPool[cat]=nextPool[cat].filter(item=>item!==name);
+if(!nextPool[cat].length)delete nextPool[cat];
+saveCustomPool(nextPool);
+renderLibrary();
+renderCategories();
+}
 function toBase64UTF8(str){
 const bytes=new TextEncoder().encode(str);
 let bin='';
@@ -244,7 +335,6 @@ ctx.save();
 ctx.scale(s,s);
 const ink='#4a1408',orange='#f97316',orangeStripe='#ea580c',white='#ffffff',pink='#f472b6';
 ctx.lineCap='round';ctx.lineJoin='round';
-// Tail
 ctx.save();
 ctx.beginPath();
 ctx.moveTo(132,340);
@@ -262,7 +352,6 @@ ctx.bezierCurveTo(60,256,88,266,95,292);
 ctx.bezierCurveTo(100,310,120,308,144,300);
 ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
 ctx.restore();
-// Back left paw
 ctx.beginPath();
 ctx.ellipse(244,442,36,24,-0.32,0,Math.PI*2);
 ctx.fillStyle=orange;ctx.fill();
@@ -270,13 +359,11 @@ ctx.save();ctx.clip();
 ctx.fillStyle=white;ctx.fillRect(195,436,90,45);
 ctx.restore();
 ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-// Back right paw
 ctx.beginPath();
 ctx.ellipse(166,418,42,27,-0.48,0,Math.PI*2);
 ctx.fillStyle=white;ctx.fill();
 ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
 ctx.beginPath();ctx.moveTo(140,424);ctx.lineTo(152,414);ctx.moveTo(154,434);ctx.lineTo(166,423);ctx.lineWidth=6;ctx.stroke();
-// Waving right arm
 ctx.beginPath();
 ctx.moveTo(395,232);
 ctx.bezierCurveTo(432,192,476,204,468,242);
@@ -286,27 +373,21 @@ ctx.save();ctx.clip();
 ctx.fillStyle=white;ctx.beginPath();ctx.arc(452,226,26,0,Math.PI*2);ctx.fill();
 ctx.restore();
 ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-// Chubby body
 ctx.beginPath();
 ctx.ellipse(276,318,146,126,-0.42,0,Math.PI*2);
 ctx.fillStyle=orange;ctx.fill();
 ctx.save();ctx.clip();
-// White belly
 ctx.beginPath();
 ctx.ellipse(326,348,118,108,-0.38,0,Math.PI*2);
 ctx.fillStyle=white;ctx.fill();
-// Back stripes
 ctx.strokeStyle=orangeStripe;ctx.lineWidth=12;
-ctx.beginPath();
-ctx.moveTo(162,256);ctx.quadraticCurveTo(192,268,214,252);
+ctx.beginPath();ctx.moveTo(162,256);ctx.quadraticCurveTo(192,268,214,252);
 ctx.moveTo(144,292);ctx.quadraticCurveTo(176,304,198,288);
-ctx.moveTo(136,328);ctx.quadraticCurveTo(166,338,186,324);
-ctx.stroke();
+ctx.moveTo(136,328);ctx.quadraticCurveTo(166,338,186,324);ctx.stroke();
 ctx.restore();
 ctx.beginPath();
 ctx.ellipse(276,318,146,126,-0.42,0,Math.PI*2);
 ctx.strokeStyle=ink;ctx.lineWidth=12;ctx.stroke();
-// Front raised paw
 ctx.beginPath();
 ctx.moveTo(232,262);
 ctx.bezierCurveTo(286,256,344,274,344,306);
@@ -317,40 +398,31 @@ ctx.fillStyle=white;ctx.beginPath();ctx.ellipse(322,302,32,26,0,0,Math.PI*2);ctx
 ctx.restore();
 ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
 ctx.beginPath();ctx.moveTo(334,292);ctx.lineTo(320,295);ctx.moveTo(336,308);ctx.lineTo(321,308);ctx.lineWidth=6;ctx.stroke();
-// Left ear
 ctx.beginPath();
 ctx.moveTo(212,126);ctx.quadraticCurveTo(206,52,228,48);ctx.quadraticCurveTo(256,46,282,86);
 ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();
-ctx.moveTo(222,114);ctx.quadraticCurveTo(220,70,232,68);ctx.quadraticCurveTo(248,68,266,92);
+ctx.beginPath();ctx.moveTo(222,114);ctx.quadraticCurveTo(220,70,232,68);ctx.quadraticCurveTo(248,68,266,92);
 ctx.fillStyle=pink;ctx.fill();ctx.lineWidth=6;ctx.stroke();
-// Right ear
-ctx.beginPath();
-ctx.moveTo(336,74);ctx.quadraticCurveTo(364,30,384,34);ctx.quadraticCurveTo(402,38,396,106);
+ctx.beginPath();ctx.moveTo(336,74);ctx.quadraticCurveTo(364,30,384,34);ctx.quadraticCurveTo(402,38,396,106);
 ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();
-ctx.moveTo(350,82);ctx.quadraticCurveTo(368,52,378,54);ctx.quadraticCurveTo(388,58,384,96);
+ctx.beginPath();ctx.moveTo(350,82);ctx.quadraticCurveTo(368,52,378,54);ctx.quadraticCurveTo(388,58,384,96);
 ctx.fillStyle=pink;ctx.fill();ctx.lineWidth=6;ctx.stroke();
-// Head
 ctx.beginPath();
 ctx.ellipse(314,162,116,96,-0.08,0,Math.PI*2);
 ctx.fillStyle=orange;ctx.fill();
 ctx.save();ctx.clip();
-// White blaze & cheeks
 ctx.beginPath();
 ctx.moveTo(326,84);
 ctx.quadraticCurveTo(348,136,432,148);
 ctx.lineTo(432,268);ctx.lineTo(192,268);ctx.lineTo(192,166);
 ctx.quadraticCurveTo(294,158,326,84);
 ctx.fillStyle=white;ctx.fill();
-// Forehead stripes
 ctx.strokeStyle=orangeStripe;ctx.lineWidth=9;
 ctx.beginPath();ctx.moveTo(292,70);ctx.lineTo(296,92);ctx.moveTo(314,68);ctx.lineTo(316,88);ctx.stroke();
 ctx.restore();
 ctx.beginPath();
 ctx.ellipse(314,162,116,96,-0.08,0,Math.PI*2);
 ctx.strokeStyle=ink;ctx.lineWidth=12;ctx.stroke();
-// Eyes
 ctx.fillStyle=ink;
 ctx.beginPath();ctx.arc(286,158,18,0,Math.PI*2);ctx.fill();
 ctx.beginPath();ctx.arc(374,146,18,0,Math.PI*2);ctx.fill();
@@ -359,22 +431,16 @@ ctx.beginPath();ctx.arc(281,152,6.5,0,Math.PI*2);ctx.fill();
 ctx.beginPath();ctx.arc(293,162,3,0,Math.PI*2);ctx.fill();
 ctx.beginPath();ctx.arc(369,140,6.5,0,Math.PI*2);ctx.fill();
 ctx.beginPath();ctx.arc(381,150,3,0,Math.PI*2);ctx.fill();
-// Nose & mouth
 ctx.fillStyle=ink;
 ctx.beginPath();ctx.ellipse(334,154,8,5.5,-0.1,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle=ink;ctx.lineWidth=6.5;
-ctx.beginPath();
-ctx.moveTo(334,159);ctx.quadraticCurveTo(330,172,320,168);
-ctx.moveTo(334,159);ctx.quadraticCurveTo(342,171,350,164);
-ctx.stroke();
-// Whiskers
+ctx.beginPath();ctx.moveTo(334,159);ctx.quadraticCurveTo(330,172,320,168);
+ctx.moveTo(334,159);ctx.quadraticCurveTo(342,171,350,164);ctx.stroke();
 ctx.lineWidth=6.5;
-ctx.beginPath();
-ctx.moveTo(234,168);ctx.lineTo(260,172);
+ctx.beginPath();ctx.moveTo(234,168);ctx.lineTo(260,172);
 ctx.moveTo(236,188);ctx.lineTo(262,184);
 ctx.moveTo(410,148);ctx.lineTo(436,140);
-ctx.moveTo(412,166);ctx.lineTo(438,164);
-ctx.stroke();
+ctx.moveTo(412,166);ctx.lineTo(438,164);ctx.stroke();
 ctx.restore();
 const url=c.toDataURL('image/png');
 iconCache[size]=url;
@@ -523,6 +589,7 @@ broadcastChannel.onmessage=event=>{
 const data=event?.data;
 if(!data||data.storageKey!==getEffectiveStorageKey())return;
 db=cleanEmptyRecords(data.db||{});
+if(data.customPool)saveCustomPool(mergeCustomPools(customExercisePool,data.customPool));
 activeCategory=db[selectedDate]?.category||'重量訓練';
 renderAll();
 };
@@ -530,15 +597,16 @@ renderAll();
 function saveDB(){
 const key=getEffectiveStorageKey();
 try{localStorage.setItem(key,JSON.stringify(db))}catch{}
-if(broadcastChannel){try{broadcastChannel.postMessage({storageKey:key,db})}catch{}}
+if(broadcastChannel){try{broadcastChannel.postMessage({storageKey:key,db,customPool:customExercisePool})}catch{}}
 renderJSONPreview();
 }
 function syncNowFromStorage(){
 db=cleanEmptyRecords(loadDB());
+customExercisePool=loadCustomPool();
 activeCategory=db[selectedDate]?.category||'重量訓練';
 updateSyncBadge();renderAll();
 }
-window.addEventListener('storage',e=>{if(e.key===getEffectiveStorageKey()||e.key===SYNC_KEY_STORAGE)syncNowFromStorage()});
+window.addEventListener('storage',e=>{if(e.key===getEffectiveStorageKey()||e.key===SYNC_KEY_STORAGE||e.key===CUSTOM_POOL_KEY)syncNowFromStorage()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNowFromStorage()});
 window.addEventListener('focus',()=>syncNowFromStorage());
 function getMonthDates(ym){
@@ -658,8 +726,8 @@ document.getElementById('markRestBtn').textContent=alreadyMarked?'取消':'記�
 document.getElementById('restCardDesc').textContent=alreadyMarked?'已列入休息日紀錄，可點右側圓形按鈕取消。':'點擊右側圓形按鈕記錄為休息日。';
 }
 document.getElementById('strengthCard').classList.toggle('hidden',false);
-const pills=getSortedUniqueExercises(EXERCISE_POOL[currentCat]||[]);
-document.getElementById('quickExercises').innerHTML=pills.length?pills.map(ex=>`<button class="pill" onclick="pickExercise('${ex}')">${ex}</button>`).join(''):'<span class="muted">此分類無預設快選</span>';
+const pills=getCategoryExercises(currentCat);
+document.getElementById('quickExercises').innerHTML=pills.length?pills.map(ex=>`<button class="pill" onclick="pickExercise('${escAttr(ex)}')">${ex}</button>`).join(''):'<span class="muted">此分類無預設快選</span>';
 }
 function setCategory(cat){
 activeCategory=cat;
@@ -806,13 +874,31 @@ const day=db[d];
 if(!card||!day||!Array.isArray(day.exercises)||!day.exercises[exIdx])return;
 const nameVal=card.querySelector('.ov-ex-name')?.value.trim();
 if(!nameVal)return alert('請輸入動作名稱');
+const newDateVal=(card.querySelector('.ov-ex-date')?.value||'').trim();
+const targetDate=/^\d{4}-\d{2}-\d{2}$/.test(newDateVal)?newDateVal:d;
 const setRows=[...card.querySelectorAll('.ov-set-row')];
 const sets=setRows.map((r,i)=>({
 set:i+1,
 reps:r.querySelector('.ov-set-reps')?.value.trim()||'',
 weight:r.querySelector('.ov-set-wt')?.value.trim()||''
 })).filter(s=>s.reps||s.weight);
-day.exercises[exIdx]={name:nameVal,sets};
+const updatedEx={name:nameVal,sets};
+day.exercises.splice(exIdx,1);
+if(!isDayRecorded(day)){delete db[d];expandedOverviewDates.delete(d)}
+if(targetDate===d){
+if(!db[d])db[d]={category:day.category||'重量訓練',exercises:[]};
+db[d].exercises.splice(exIdx,0,updatedEx);
+}else{
+if(!db[targetDate]){
+const defaultCat=isRestCategory(day.category)?'重量訓練':(day.category||'重量訓練');
+db[targetDate]={category:defaultCat,exercises:[]};
+}
+if(!Array.isArray(db[targetDate].exercises))db[targetDate].exercises=[];
+db[targetDate].exercises.push(updatedEx);
+expandedOverviewDates.add(targetDate);
+selectedDate=targetDate;
+activeCategory=db[targetDate].category||'重量訓練';
+}
 editingItemKey='';
 saveDB();renderAll();
 }
@@ -835,7 +921,7 @@ const key=`${d}|${exIdx}`;
 if(editingItemKey===key){
 const sets=(ex.sets&&ex.sets.length)?ex.sets:[{set:1,reps:'',weight:''}];
 const setRowsHtml=sets.map((s,sIdx)=>`<div class="ov-set-row"><span class="muted">第${sIdx+1}組</span><input type="text" inputmode="decimal" class="ov-set-reps" value="${escAttr(s.reps)}" placeholder="次數"/><input type="text" inputmode="decimal" class="ov-set-wt" value="${escAttr(s.weight)}" placeholder="重量kg"/><button type="button" class="del-set-btn" onclick="removeItemSetDraft('${d}',${exIdx},${sIdx})">✕</button></div>`).join('');
-return `<div class="overview-sub-ex" data-item-key="${key}"><div class="ov-ex-head"><input type="text" class="ov-ex-name" value="${escAttr(ex.name)}" placeholder="動作名稱"/><button type="button" class="btn btn-ghost rect-sm-btn" onclick="addItemSetDraft('${d}',${exIdx})">＋組</button></div>${setRowsHtml}<div class="ov-ex-actions"><button type="button" class="btn btn-ghost rect-sm-btn" style="color:var(--danger);" onclick="removeItemEdit('${d}',${exIdx})">移除</button><button type="button" class="btn btn-ghost rect-sm-btn" onclick="cancelItemEdit()">取消</button><button type="button" class="btn btn-primary rect-sm-btn" onclick="saveItemEdit('${d}',${exIdx})">儲存</button></div></div>`;
+return `<div class="overview-sub-ex" data-item-key="${key}"><div class="ov-ex-head"><input type="text" class="ov-ex-name" value="${escAttr(ex.name)}" placeholder="動作名稱"/><button type="button" class="btn btn-ghost rect-sm-btn" onclick="addItemSetDraft('${d}',${exIdx})">＋組</button></div><div class="ov-date-row"><label>日期</label><input type="date" class="ov-ex-date" value="${escAttr(d)}"/></div>${setRowsHtml}<div class="ov-ex-actions"><button type="button" class="btn btn-ghost rect-sm-btn" style="color:var(--danger);" onclick="removeItemEdit('${d}',${exIdx})">移除</button><button type="button" class="btn btn-ghost rect-sm-btn" onclick="cancelItemEdit()">取消</button><button type="button" class="btn btn-primary rect-sm-btn" onclick="saveItemEdit('${d}',${exIdx})">儲存</button></div></div>`;
 }
 const setsHtml=(ex.sets||[]).map(s=>`<div class="set-line"><span>第 ${s.set} 組</span><span>次數：<strong>${s.reps||'-'}</strong> ｜ 重量：<strong>${s.weight||'-'}</strong></span></div>`).join('');
 return `<div class="overview-sub-ex" data-item-key="${key}"><div class="overview-sub-top"><span class="overview-sub-title">${ex.name}</span><button type="button" class="btn btn-ghost rect-sm-btn" onclick="startItemEdit('${d}',${exIdx})">修改</button></div>${setsHtml||'<div class="muted">無組數明細</div>'}</div>`;
@@ -848,10 +934,28 @@ return `<div class="overview-row ${isExpanded?'expanded':''}"><div class="overvi
 function renderLibrary(){
 const box=document.getElementById('libraryList');
 if(!box)return;
-box.innerHTML=Object.entries(EXERCISE_POOL).filter(([,list])=>list.length).map(([cat,list])=>{
-const sortedList=getSortedUniqueExercises(list);
-return `<div style="margin-bottom:14px;"><div class="section-label">${cat}</div><div class="pill-row">${sortedList.map(item=>`<span class="pill">${item}</span>`).join('')}</div></div>`;
+box.innerHTML=CATEGORIES.filter(cat=>!isRestCategory(cat)).map(cat=>{
+const sortedList=getCategoryExercises(cat);
+const encoded=encodeURIComponent(cat);
+const pillsHtml=sortedList.length
+?sortedList.map(item=>{
+const canDel=isCustomExercise(cat,item);
+return `<span class="pill" onclick="switchToLogAndPick('${escAttr(cat)}','${escAttr(item)}')">${item}${canDel?`<button type="button" class="pill-del" title="移除自訂動作" onclick="removeCustomExercise('${escAttr(cat)}','${escAttr(item)}',event)">✕</button>`:''}</span>`;
+}).join('')
+:'<span class="muted">尚無動作</span>';
+return `<div style="margin-bottom:14px;"><div class="lib-cat-header"><span class="section-label" style="margin-bottom:0;">${cat}</span><button type="button" class="btn btn-ghost rect-sm-btn" onclick="openAddExerciseForm('${escAttr(cat)}')">＋新增</button></div><div class="lib-add-row hidden" id="lib-add-row-${encoded}"><input type="text" placeholder="輸入新動作名稱（例如：壺鈴擺盪）" onkeydown="if(event.key==='Enter'){event.preventDefault();addExerciseToLibrary('${escAttr(cat)}')}"/><button type="button" class="btn btn-primary rect-sm-btn" onclick="addExerciseToLibrary('${escAttr(cat)}')">加入</button></div><div class="pill-row">${pillsHtml}</div></div>`;
 }).join('');
+}
+function switchToLogAndPick(cat,exName){
+activeCategory=cat;
+if(db[selectedDate]&&isDayRecorded(db[selectedDate])){
+db[selectedDate].category=cat;
+saveDB();
+}
+const logBtn=document.querySelector('.nav-btn[data-tab="tab-log"]');
+switchTab('tab-log',logBtn);
+renderAll();
+pickExercise(exName);
 }
 function parseNum(str){
 if(!str)return 0;
@@ -895,12 +999,34 @@ const xLabels=points.map((p,i)=>(points.length>6&&i!==0&&i!==points.length-1&&i%
 const first=points[0],latest=points[points.length-1],bestWt=Math.max(...points.map(p=>p.maxWt)),diffWt=+(latest.maxWt-first.maxWt).toFixed(1),diffText=diffWt>0?`+${diffWt}kg`:`${diffWt}kg`;
 container.innerHTML=`<div class="chart-wrap"><div class="chart-legend"><span><i class="legend-dot" style="background:#22d3ee;"></i>最高重量 (kg)</span><span><i class="legend-dot" style="background:#a3e635;"></i>單次總訓練量</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;"><line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#273749" stroke-width="1"/><line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#273749" stroke-width="1"/><text x="${padL-4}" y="${padT+4}" fill="#8fa3b8" font-size="8" text-anchor="end">${maxWeightVal}</text><text x="${padL-4}" y="${H-padB}" fill="#8fa3b8" font-size="8" text-anchor="end">0</text>${points.length>1?`<polyline fill="none" stroke="#a3e635" stroke-width="1.8" stroke-dasharray="4 3" points="${volLine}"/>`:''}${points.length>1?`<polyline fill="none" stroke="#22d3ee" stroke-width="2.2" points="${weightLine}"/>`:''}${volDots}${weightDots}${xLabels}</svg><div class="chart-stats"><div class="stat-box"><div class="val">${bestWt} kg</div><div class="lbl">歷史最高重</div></div><div class="stat-box"><div class="val">${latest.maxWt} kg</div><div class="lbl">最近一次</div></div><div class="stat-box"><div class="val" style="color:${diffWt>=0?'var(--accent-2)':'var(--danger)'};">${diffText}</div><div class="lbl">首末變化</div></div></div></div>`;
 }
-function renderJSONPreview(){const el=document.getElementById('jsonPreview');if(el)el.textContent=JSON.stringify(db,null,2)}
+function buildBackupPayload(){
+return {
+version:2,
+syncKey:getSyncKey().trim()||null,
+updatedAt:new Date().toISOString(),
+data:db,
+customPool:sanitizeCustomPool(customExercisePool)
+};
+}
+function extractImportedBundle(parsed){
+if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return null;
+const hasExplicitBundle=Object.prototype.hasOwnProperty.call(parsed,'data')||Object.prototype.hasOwnProperty.call(parsed,'customPool');
+if(hasExplicitBundle){
+const rawData=parsed.data&&typeof parsed.data==='object'&&!Array.isArray(parsed.data)?parsed.data:{};
+const rawPool=parsed.customPool&&typeof parsed.customPool==='object'&&!Array.isArray(parsed.customPool)?parsed.customPool:{};
+return {data:cleanEmptyRecords(rawData),customPool:sanitizeCustomPool(rawPool)};
+}
+return {data:cleanEmptyRecords(parsed),customPool:{}};
+}
+function renderJSONPreview(){
+const el=document.getElementById('jsonPreview');
+if(el)el.textContent=JSON.stringify(buildBackupPayload(),null,2);
+}
 function copySyncBundle(){
-const payload=JSON.stringify({syncKey:getSyncKey().trim()||null,updatedAt:new Date().toISOString(),data:db});
+const payload=JSON.stringify(buildBackupPayload());
 const box=document.getElementById('syncCodeBox');
 if(box)box.value=payload;
-if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(payload).then(()=>alert('已複製同步碼')).catch(()=>alert('已填入下方同步碼欄位，請手動複製'));
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(payload).then(()=>alert('已複製同步碼（含自訂動作）')).catch(()=>alert('已填入下方同步碼欄位，請手動複製'));
 else alert('已填入下方同步碼欄位，請手動複製');
 }
 function pasteSyncBundle(){
@@ -908,14 +1034,15 @@ const box=document.getElementById('syncCodeBox'),raw=box?box.value.trim():'';
 if(!raw)return alert('請先在同步碼欄位貼上同步碼');
 try{
 const parsed=JSON.parse(raw);
-const incomingData=parsed&&typeof parsed==='object'&&parsed.data&&typeof parsed.data==='object'?parsed.data:parsed;
-if(!incomingData||typeof incomingData!=='object'||Array.isArray(incomingData))throw new Error();
-db={...db,...cleanEmptyRecords(incomingData)};
-saveDB();renderAll();alert('已同步並合併紀錄');
+const bundle=extractImportedBundle(parsed);
+if(!bundle)throw new Error();
+db={...db,...bundle.data};
+saveCustomPool(mergeCustomPools(customExercisePool,bundle.customPool));
+saveDB();renderAll();alert('已同步並合併紀錄與自訂動作');
 }catch{alert('同步碼格式不正確')}
 }
 function exportJSON(){
-const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+const blob=new Blob([JSON.stringify(buildBackupPayload(),null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob);
 const a=document.createElement('a');
 a.href=url;a.download=`運動紀錄備份_${formatToday()}.json`;a.click();
@@ -928,9 +1055,11 @@ const reader=new FileReader();
 reader.onload=e=>{
 try{
 const parsed=JSON.parse(e.target.result);
-if(typeof parsed!=='object'||Array.isArray(parsed))throw new Error();
-db=cleanEmptyRecords(parsed);
-saveDB();renderAll();alert('已匯入備份資料');
+const bundle=extractImportedBundle(parsed);
+if(!bundle)throw new Error();
+db={...db,...bundle.data};
+saveCustomPool(mergeCustomPools(customExercisePool,bundle.customPool));
+saveDB();renderAll();alert('已匯入備份資料與自訂動作');
 }catch{alert('JSON 格式不正確')}
 };
 reader.readAsText(file);event.target.value='';
@@ -944,20 +1073,33 @@ function switchTab(tabId,btn){
 document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
 if(btn)btn.classList.add('active');
 }
-let stopwatchSec=0,stopwatchId=null;
-function formatStopwatch(sec){
-const hrs=Math.floor(sec/3600),mins=Math.floor((sec%3600)/60),secs=sec%60;
-return hrs>0?`${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`:`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+let stopwatchElapsedMs=0,stopwatchLastTick=0,stopwatchId=null;
+function formatStopwatch(ms){
+const totalHundredths=Math.floor(Math.max(0,ms)/10);
+const hundredths=totalHundredths%100;
+const totalSec=Math.floor(totalHundredths/100);
+const secs=totalSec%60;
+const mins=Math.floor(totalSec/60);
+return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}:${String(hundredths).padStart(2,'0')}`;
+}
+function getCurrentStopwatchMs(){
+return stopwatchId?(stopwatchElapsedMs+(performance.now()-stopwatchLastTick)):stopwatchElapsedMs;
 }
 function syncStopwatchUI(){
 const isRunning=Boolean(stopwatchId),btn=document.getElementById('timerToggleBtn'),numEl=document.getElementById('timerDisplay');
 if(btn){btn.textContent=isRunning?'❚❚':'▶';btn.setAttribute('aria-label',isRunning?'暫停碼表':'開始碼表')}
-if(numEl)numEl.textContent=formatStopwatch(stopwatchSec);
+if(numEl)numEl.textContent=formatStopwatch(getCurrentStopwatchMs());
 }
-function resetTimer(){clearInterval(stopwatchId);stopwatchId=null;stopwatchSec=0;syncStopwatchUI()}
+function resetTimer(){clearInterval(stopwatchId);stopwatchId=null;stopwatchElapsedMs=0;stopwatchLastTick=0;syncStopwatchUI()}
 function toggleTimer(){
-if(stopwatchId){clearInterval(stopwatchId);stopwatchId=null;syncStopwatchUI()}
-else{stopwatchId=setInterval(()=>{stopwatchSec++;syncStopwatchUI()},1000);syncStopwatchUI()}
+if(stopwatchId){
+stopwatchElapsedMs+=performance.now()-stopwatchLastTick;
+clearInterval(stopwatchId);stopwatchId=null;stopwatchLastTick=0;syncStopwatchUI();
+}else{
+stopwatchLastTick=performance.now();
+stopwatchId=setInterval(syncStopwatchUI,50);
+syncStopwatchUI();
+}
 }
 function renderAll(){
 try{
