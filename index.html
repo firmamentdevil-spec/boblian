@@ -111,6 +111,9 @@ input:focus,select:focus{border-color:var(--accent)}
 .app-icon-preview-box{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .app-icon-frame{width:76px;height:76px;border-radius:16px;overflow:hidden;flex-shrink:0;background:repeating-conic-gradient(#243242 0% 25%,#16202c 0% 50%) 50%/12px 12px;display:flex;align-items:center;justify-content:center}
 .app-icon-img{width:100%;height:100%;object-fit:contain;display:block}
+.recovery-box{background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.3);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.recovery-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(143,163,184,0.18);font-size:12px}
+.recovery-item:first-child{border-top:none;padding-top:0}
 .timer-box{display:grid;grid-template-columns:minmax(0,1fr) 26px;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(34,211,238,0.12),rgba(163,230,53,0.08));border:1px solid rgba(34,211,238,0.3);border-radius:12px;min-height:78px;padding:8px 8px 8px 10px;min-width:0;width:100%}
 .timer-num{width:100%;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5.6vw,27px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;text-align:center;letter-spacing:0.2px}
 .circle-btn-group{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0}
@@ -186,6 +189,12 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 <div id="tab-storage" class="hidden">
 <div class="card">
+<div class="card-title" style="margin-bottom:8px;">本機儲存鍵復原區</div>
+<div class="recovery-box">
+<div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">偵測到此瀏覽器中的紀錄鍵值</div>
+<div class="muted" style="margin-bottom:8px;">若按同步後畫面變空，可在此找回「純本機」或先前「同步金鑰」底下的紀錄並合併/還原。</div>
+<div id="storageCandidatesList"><div class="muted">掃描中...</div></div>
+</div>
 <div class="card-title" style="margin-bottom:8px;">安裝到手機與 App 圖示</div>
 <div class="app-icon-preview-box">
 <div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" alt="橘白貓咪躍動圖示"/></div>
@@ -200,11 +209,11 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 </div>
 <div class="card-title">跨裝置同步與本機備份</div>
-<p class="muted" style="line-height:1.6;margin:8px 0 12px;">預設資料存於裝置本機<code>localStorage</code>；設定「同步金鑰」可在同瀏覽器/同源分頁即時同步，並可透過「複製同步碼 / 貼上同步碼」將紀錄與自訂動作一併同步到另一台裝置。</p>
-<div style="display:flex;gap:8px;margin-bottom:10px;"><input type="text" id="syncKeyInput" placeholder="輸入同步金鑰（例如：my-surf-gym）" onchange="onSyncKeyChange(this.value)"/><button type="button" class="btn btn-ghost btn-pill-label" style="white-space:nowrap;" onclick="syncNowFromStorage()">立即同步</button></div>
+<p class="muted" style="line-height:1.6;margin:8px 0 12px;">預設資料存於裝置本機<code>localStorage</code>；設定「同步金鑰」可在同瀏覽器/同源分頁即時同步，並可透過「複製同步碼 / 貼上同步碼」將紀錄與自訂動作合併到另一台裝置。</p>
+<div style="display:flex;gap:8px;margin-bottom:10px;"><input type="text" id="syncKeyInput" placeholder="輸入同步金鑰（留白＝純本機）" onchange="onSyncKeyChange(this.value)"/><button type="button" class="btn btn-ghost btn-pill-label" style="white-space:nowrap;" onclick="syncNowFromStorage()">立即同步</button></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
 <button type="button" class="btn btn-primary btn-pill-label" onclick="copySyncBundle()">複製同步碼</button>
-<button type="button" class="btn btn-ghost btn-pill-label" onclick="pasteSyncBundle()">貼上同步碼並合併/覆蓋</button>
+<button type="button" class="btn btn-ghost btn-pill-label" onclick="pasteSyncBundle()">貼上同步碼並合併</button>
 <button type="button" class="btn btn-ghost btn-pill-label" onclick="exportJSON()">匯出 JSON</button>
 <label class="btn btn-ghost btn-pill-label" style="cursor:pointer;">匯入 JSON<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"/></label>
 <button type="button" class="btn btn-ghost btn-pill-label" style="color:var(--danger);" onclick="clearAllData()">清空本機資料</button>
@@ -381,9 +390,7 @@ ctx.beginPath();
 ctx.ellipse(326,348,118,108,-0.38,0,Math.PI*2);
 ctx.fillStyle=white;ctx.fill();
 ctx.strokeStyle=orangeStripe;ctx.lineWidth=12;
-ctx.beginPath();ctx.moveTo(162,256);ctx.quadraticCurveTo(192,268,214,252);
-ctx.moveTo(144,292);ctx.quadraticCurveTo(176,304,198,288);
-ctx.moveTo(136,328);ctx.quadraticCurveTo(166,338,186,324);ctx.stroke();
+ctx.beginPath();ctx.moveTo(162,256);ctx.quadraticCurveTo(192,268,214,252);ctx.moveTo(144,292);ctx.quadraticCurveTo(176,304,198,288);ctx.moveTo(136,328);ctx.quadraticCurveTo(166,338,186,324);ctx.stroke();
 ctx.restore();
 ctx.beginPath();
 ctx.ellipse(276,318,146,126,-0.42,0,Math.PI*2);
@@ -403,7 +410,8 @@ ctx.moveTo(212,126);ctx.quadraticCurveTo(206,52,228,48);ctx.quadraticCurveTo(256
 ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
 ctx.beginPath();ctx.moveTo(222,114);ctx.quadraticCurveTo(220,70,232,68);ctx.quadraticCurveTo(248,68,266,92);
 ctx.fillStyle=pink;ctx.fill();ctx.lineWidth=6;ctx.stroke();
-ctx.beginPath();ctx.moveTo(336,74);ctx.quadraticCurveTo(364,30,384,34);ctx.quadraticCurveTo(402,38,396,106);
+ctx.beginPath();
+ctx.moveTo(336,74);ctx.quadraticCurveTo(364,30,384,34);ctx.quadraticCurveTo(402,38,396,106);
 ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
 ctx.beginPath();ctx.moveTo(350,82);ctx.quadraticCurveTo(368,52,378,54);ctx.quadraticCurveTo(388,58,384,96);
 ctx.fillStyle=pink;ctx.fill();ctx.lineWidth=6;ctx.stroke();
@@ -434,13 +442,9 @@ ctx.beginPath();ctx.arc(381,150,3,0,Math.PI*2);ctx.fill();
 ctx.fillStyle=ink;
 ctx.beginPath();ctx.ellipse(334,154,8,5.5,-0.1,0,Math.PI*2);ctx.fill();
 ctx.strokeStyle=ink;ctx.lineWidth=6.5;
-ctx.beginPath();ctx.moveTo(334,159);ctx.quadraticCurveTo(330,172,320,168);
-ctx.moveTo(334,159);ctx.quadraticCurveTo(342,171,350,164);ctx.stroke();
+ctx.beginPath();ctx.moveTo(334,159);ctx.quadraticCurveTo(330,172,320,168);ctx.moveTo(334,159);ctx.quadraticCurveTo(342,171,350,164);ctx.stroke();
 ctx.lineWidth=6.5;
-ctx.beginPath();ctx.moveTo(234,168);ctx.lineTo(260,172);
-ctx.moveTo(236,188);ctx.lineTo(262,184);
-ctx.moveTo(410,148);ctx.lineTo(436,140);
-ctx.moveTo(412,166);ctx.lineTo(438,164);ctx.stroke();
+ctx.beginPath();ctx.moveTo(234,168);ctx.lineTo(260,172);ctx.moveTo(236,188);ctx.lineTo(262,184);ctx.moveTo(410,148);ctx.lineTo(436,140);ctx.moveTo(412,166);ctx.lineTo(438,164);ctx.stroke();
 ctx.restore();
 const url=c.toDataURL('image/png');
 iconCache[size]=url;
@@ -559,6 +563,59 @@ return cleaned;
 }
 function getSyncKey(){try{return localStorage.getItem(SYNC_KEY_STORAGE)||''}catch{return''}}
 function getEffectiveStorageKey(){const sk=getSyncKey().trim();return sk?`${STORAGE_KEY}__sync_${encodeURIComponent(sk)}`:STORAGE_KEY}
+function describeStorageKey(key){
+if(key===STORAGE_KEY)return '純本機（未設同步金鑰）';
+const prefix=`${STORAGE_KEY}__sync_`;
+if(key.startsWith(prefix)){
+try{return `同步金鑰：${decodeURIComponent(key.slice(prefix.length))}`}catch{return key}
+}
+return key;
+}
+function scanAllStorageCandidates(){
+const candidates=[];
+try{
+for(let i=0;i<localStorage.length;i++){
+const k=localStorage.key(i);
+if(!k||(!k.startsWith(STORAGE_KEY)&&k!==STORAGE_KEY))continue;
+if(k===SYNC_KEY_STORAGE||k===CUSTOM_POOL_KEY)continue;
+try{
+const parsed=JSON.parse(localStorage.getItem(k)||'{}');
+const cleaned=cleanEmptyRecords(parsed);
+const dayCount=Object.keys(cleaned).length;
+if(dayCount>0)candidates.push({key:k,label:describeStorageKey(k),dayCount,data:cleaned});
+}catch{}
+}
+}catch{}
+return candidates;
+}
+function renderStorageCandidates(){
+const box=document.getElementById('storageCandidatesList');
+if(!box)return;
+const list=scanAllStorageCandidates();
+if(!list.length){box.innerHTML='<div class="muted">目前未掃描到其他含紀錄的本機鍵值。</div>';return}
+const curKey=getEffectiveStorageKey();
+box.innerHTML=list.map(item=>{
+const isCurrent=item.key===curKey;
+return `<div class="recovery-item"><div><strong>${escAttr(item.label)}</strong> <span class="muted">（${item.dayCount} 天紀錄）</span>${isCurrent?'<span class="local-badge" style="margin-left:4px;">目前使用中</span>':''}</div><button type="button" class="btn btn-primary rect-sm-btn" onclick="restoreCandidate('${escAttr(item.key)}')">一鍵復原</button></div>`;
+}).join('');
+}
+function restoreCandidate(sourceKey){
+try{
+const raw=JSON.parse(localStorage.getItem(sourceKey)||'{}');
+const restored=cleanEmptyRecords(raw);
+if(!Object.keys(restored).length)return alert('該鍵值內無可復原的紀錄');
+db={...restored,...db};
+saveDB();
+const prefix=`${STORAGE_KEY}__sync_`;
+if(sourceKey===STORAGE_KEY){
+localStorage.removeItem(SYNC_KEY_STORAGE);
+}else if(sourceKey.startsWith(prefix)){
+try{localStorage.setItem(SYNC_KEY_STORAGE,decodeURIComponent(sourceKey.slice(prefix.length)))}catch{}
+}
+syncNowFromStorage();
+alert(`已復原 ${Object.keys(restored).length} 天的紀錄`);
+}catch{alert('復原失敗')}
+}
 function updateSyncBadge(){
 const badge=document.getElementById('syncStatusBadge');
 const sk=getSyncKey().trim();
@@ -588,7 +645,8 @@ if(broadcastChannel){
 broadcastChannel.onmessage=event=>{
 const data=event?.data;
 if(!data||data.storageKey!==getEffectiveStorageKey())return;
-db=cleanEmptyRecords(data.db||{});
+const incoming=cleanEmptyRecords(data.db||{});
+if(Object.keys(incoming).length>0||Object.keys(db).length===0)db=incoming;
 if(data.customPool)saveCustomPool(mergeCustomPools(customExercisePool,data.customPool));
 activeCategory=db[selectedDate]?.category||'重量訓練';
 renderAll();
@@ -598,10 +656,11 @@ function saveDB(){
 const key=getEffectiveStorageKey();
 try{localStorage.setItem(key,JSON.stringify(db))}catch{}
 if(broadcastChannel){try{broadcastChannel.postMessage({storageKey:key,db,customPool:customExercisePool})}catch{}}
-renderJSONPreview();
+renderJSONPreview();renderStorageCandidates();
 }
 function syncNowFromStorage(){
-db=cleanEmptyRecords(loadDB());
+const loaded=cleanEmptyRecords(loadDB());
+if(Object.keys(loaded).length>0||Object.keys(db).length===0)db=loaded;
 customExercisePool=loadCustomPool();
 activeCategory=db[selectedDate]?.category||'重量訓練';
 updateSyncBadge();renderAll();
@@ -1036,9 +1095,9 @@ try{
 const parsed=JSON.parse(raw);
 const bundle=extractImportedBundle(parsed);
 if(!bundle)throw new Error();
-db={...db,...bundle.data};
+db={...bundle.data,...db};
 saveCustomPool(mergeCustomPools(customExercisePool,bundle.customPool));
-saveDB();renderAll();alert('已同步並合併紀錄與自訂動作');
+saveDB();renderAll();alert('已合併紀錄與自訂動作（既有本機紀錄已保留）');
 }catch{alert('同步碼格式不正確')}
 }
 function exportJSON(){
@@ -1057,15 +1116,15 @@ try{
 const parsed=JSON.parse(e.target.result);
 const bundle=extractImportedBundle(parsed);
 if(!bundle)throw new Error();
-db={...db,...bundle.data};
+db={...bundle.data,...db};
 saveCustomPool(mergeCustomPools(customExercisePool,bundle.customPool));
-saveDB();renderAll();alert('已匯入備份資料與自訂動作');
+saveDB();renderAll();alert('已合併匯入備份資料與自訂動作');
 }catch{alert('JSON 格式不正確')}
 };
 reader.readAsText(file);event.target.value='';
 }
 function clearAllData(){
-if(!confirm('確定要清空本機所有運動紀錄嗎？建議先匯出備份。'))return;
+if(!confirm('確定要清空目前儲存鍵底下的運動紀錄嗎？建議先匯出備份。'))return;
 db={};saveDB();renderAll();
 }
 function switchTab(tabId,btn){
@@ -1103,7 +1162,7 @@ syncStopwatchUI();
 }
 function renderAll(){
 try{
-updateSyncBadge();renderDateStrip();renderCategories();renderDayEntries();
+updateSyncBadge();renderStorageCandidates();renderDateStrip();renderCategories();renderDayEntries();
 renderOverview();renderLibrary();renderChartExerciseOptions();renderJSONPreview();
 }catch(err){document.body.innerHTML=`<div style="padding:20px;color:#eef4fa;font-family:sans-serif;">渲染發生錯誤：${err&&err.message?err.message:err}</div>`}
 }
