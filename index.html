@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="運動紀錄"/>
 <title>運動紀錄 App</title>
-<link id="dynamicManifest" rel="manifest" href=""/>
+<link id="dynamicManifest" rel="manifest" href="./manifest.json"/>
 <link id="dynamicFavicon" rel="icon" type="image/png" href="./app-icon.png"/>
 <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./app-icon.png"/>
 <style>
@@ -205,7 +205,7 @@ input:focus,select:focus{border-color:var(--accent)}
 <div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" alt="App 圖示"/></div>
 <div style="flex:1;min-width:0;">
 <div style="font-size:13px;font-weight:700;margin-bottom:4px;" id="iconStatusTitle">App 圖示設定</div>
-<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">請在同目錄放 <code>app-icon.png</code>，或點「選取本機圖檔」壓縮存入本機。</div>
+<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">請在同目錄放 <code>app-icon.png</code> 與 <code>manifest.json</code>。</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 <button type="button" class="btn btn-primary btn-pill-label" id="cardInstallBtn" onclick="installPWAApp()">📲 安裝到手機主畫面</button>
 <label class="btn btn-ghost btn-pill-label" style="cursor:pointer;">選取本機圖檔<input type="file" accept="image/png,image/webp,image/jpeg" style="display:none;" onchange="importLocalIcon(event)"/></label>
@@ -247,7 +247,6 @@ const CUSTOM_ICON_KEY='personal_workout_icon_data_url_v1';
 const DEFAULT_ICON_SRC='./app-icon.png';
 const WK_NAMES=['日','一','二','三','四','五','六'];
 let deferredInstallPrompt=null;
-let manifestBlobUrl=null;
 function isRestCategory(cat){return cat==='低強度/休息'||cat==='休息日'||cat==='休息'}
 function normalizeHiddenPool(rawHidden){
 const hidden={};
@@ -376,55 +375,49 @@ if(!f)return;
 try{
 const dataUrl=await compressFileToPNGDataURL(f,512);
 localStorage.setItem(CUSTOM_ICON_KEY,dataUrl);
-setupPWA();alert('已更新本機 App 圖示');
+setupPWA();alert('已更新本機預覽圖示（安裝仍讀取 manifest.json 的 app-icon.png）');
 }catch{alert('圖檔讀取失敗或超過 localStorage 容量上限')}
 }
 function clearLocalIcon(){
 try{localStorage.removeItem(CUSTOM_ICON_KEY)}catch{}
 setupPWA();
 }
-function updateManifest(iconUrl){
-const link=document.getElementById('dynamicManifest');
-if(!link||location.protocol==='file:')return;
-if(manifestBlobUrl){URL.revokeObjectURL(manifestBlobUrl);manifestBlobUrl=null}
-const baseUrl=location.origin+location.pathname;
-const scopeUrl=location.pathname.endsWith('/')?baseUrl:(location.origin+location.pathname.substring(0,location.pathname.lastIndexOf('/')+1));
-const manifestObj={id:baseUrl,name:'運動紀錄 App',short_name:'運動紀錄',start_url:baseUrl,scope:scopeUrl,display:'standalone',orientation:'portrait',background_color:'#0b1117',theme_color:'#0b1117',icons:[{src:iconUrl,sizes:'192x192',type:'image/png',purpose:'any'},{src:iconUrl,sizes:'512x512',type:'image/png',purpose:'any'}]};
-manifestBlobUrl=URL.createObjectURL(new Blob([JSON.stringify(manifestObj)],{type:'application/manifest+json'}));
-link.href=manifestBlobUrl;
-}
 function setupPWA(){
 const saved=getSavedIcon();
+const activeSrc=saved||DEFAULT_ICON_SRC;
+const fav=document.getElementById('dynamicFavicon');
+const apple=document.getElementById('dynamicAppleIcon');
 const preview=document.getElementById('appIconPreviewImg');
 const titleEl=document.getElementById('iconStatusTitle');
 const hintEl=document.getElementById('pwaInstallHint');
-const activeSrc=saved||DEFAULT_ICON_SRC;
-document.getElementById('dynamicFavicon').href=activeSrc;
-document.getElementById('dynamicAppleIcon').href=activeSrc;
+if(fav)fav.href=activeSrc;
+if(apple)apple.href=activeSrc;
 if(preview){
 preview.onload=()=>{
-if(titleEl)titleEl.textContent=saved?'本機已載入圖示':'同目錄 app-icon.png';
-if(hintEl)hintEl.textContent=location.protocol==='file:'?'目前為 file:// 開啟，建議改用 GitHub Pages 或本機伺服器安裝 PWA。':'圖示已載入；若曾安裝舊捷徑，請先移除再重新安裝。';
-updateManifest(saved||new URL(DEFAULT_ICON_SRC,location.href).href);
+if(titleEl)titleEl.textContent=saved?'本機預覽圖示（安裝仍吃 manifest.json）':'同目錄 app-icon.png';
+if(hintEl)hintEl.textContent=location.protocol==='file:'?'目前是 file://，無法安裝 PWA；請改用 GitHub Pages 或本機伺服器。':'圖示已載入；安裝捷徑會讀取同層 manifest.json 的 app-icon.png。';
 };
 preview.onerror=()=>{
 preview.removeAttribute('src');
-if(titleEl)titleEl.textContent='找不到圖示檔';
-if(hintEl)hintEl.innerHTML='請把圖檔改名為 <code>app-icon.png</code> 放同層，或點「選取本機圖檔」。';
+if(titleEl)titleEl.textContent='找不到 app-icon.png';
+if(hintEl)hintEl.innerHTML='請確認同層有 <code>app-icon.png</code> 與 <code>manifest.json</code>。';
 };
 preview.src=activeSrc;
 }
 const isStandalone=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone===true;
 if(isStandalone){
-document.getElementById('topInstallBtn').textContent='已安裝 App';
-document.getElementById('cardInstallBtn').textContent='✓ 已在 App 模式執行';
+const topBtn=document.getElementById('topInstallBtn');
+const cardBtn=document.getElementById('cardInstallBtn');
+if(topBtn)topBtn.textContent='已安裝 App';
+if(cardBtn)cardBtn.textContent='✓ 已在 App 模式執行';
 }
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e});
-window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;document.getElementById('topInstallBtn').textContent='已安裝 App';document.getElementById('cardInstallBtn').textContent='✓ 已安裝到手機'});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;setupPWA()});
 async function installPWAApp(){
+if(location.protocol==='file:'){alert('本機直接開檔（file://）無法安裝 PWA，請改用 GitHub Pages 或本機 HTTP 伺服器。');return}
 if(deferredInstallPrompt){deferredInstallPrompt.prompt();const c=await deferredInstallPrompt.userChoice;if(c?.outcome==='accepted')deferredInstallPrompt=null;return}
-alert(/iPad|iPhone|iPod/.test(navigator.userAgent)?'請先移除舊捷徑，再點選 Safari「分享」→「加入主畫面」。':'請先確認已透過 http(s) 網址開啟，再點「⋮」→「加到主畫面」或「安裝應用程式」。');
+alert(/iPad|iPhone|iPod/.test(navigator.userAgent)?'請先移除舊捷徑，再於 Safari 點「分享」→「加入主畫面」。':'若未出現安裝提示，請確認 manifest.json 與 app-icon.png 同層可存取，再從「⋮」選「加到主畫面」。');
 }
 function formatToday(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
 function formatSlashDate(d){const p=String(d||'').split('-');return p.length===3?`${p[0]}/${p[1]}/${p[2]}`:(d||'')}
