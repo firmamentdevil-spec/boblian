@@ -16,7 +16,7 @@
 :root{--bg:#0b1117;--surface:#131c26;--surface-2:#1b2735;--border:#273749;--text:#eef4fa;--muted:#8fa3b8;--accent:#22d3ee;--accent-2:#a3e635;--orange:#fb923c;--danger:#f87171;--radius:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding-bottom:84px;overflow-x:hidden}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(11,17,23,0.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(11,11,23,0.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .topbar-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
 .local-badge{font-size:11px;background:rgba(163,230,53,0.14);color:var(--accent-2);border:1px solid rgba(163,230,53,0.35);padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap;flex-shrink:0}
 .rest-badge{font-size:11px;background:rgba(251,146,60,0.16);color:var(--orange);border:1px solid rgba(251,146,60,0.4);padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap;flex-shrink:0}
@@ -131,7 +131,7 @@ input:focus,select:focus{border-color:var(--accent)}
 .stat-box{background:rgba(11,17,23,0.55);border:1px solid var(--border);border-radius:8px;padding:6px 4px}
 .stat-box .val{font-size:13px;font-weight:700;color:var(--text)}
 .stat-box .lbl{font-size:10px;color:var(--muted);margin-top:2px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,17,23,0.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0 10px;z-index:30}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,11,23,0.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0 10px;z-index:30}
 .nav-btn{background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .nav-btn.active{color:var(--accent)}
 .nav-icon{font-size:17px}
@@ -202,10 +202,10 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 <div class="card-title" style="margin-bottom:8px;">安裝到手機與 App 圖示</div>
 <div class="app-icon-preview-box">
-<div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" alt="戴紅白頭帶的奔跑橘貓圖示"/></div>
+<div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" alt="戴紅白頭帶的奔跑橘貓"/></div>
 <div style="flex:1;min-width:0;">
-<div style="font-size:13px;font-weight:700;margin-bottom:4px;">透明背景 · 戴紅白頭帶的奔跑橘貓</div>
-<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">透明底橘貓啟動圖示；若舊捷徑殘留舊圖示，請移除舊捷徑後再安裝。</div>
+<div style="font-size:13px;font-weight:700;margin-bottom:4px;">正式啟動圖示 · 戴紅白頭帶的奔跑橘貓</div>
+<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">已綁定上傳 PNG 為 PWA 啟動圖示；打包成 APK/AAB/IPA 時請同步替換原生 mipmap / AppIcon。</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 <button type="button" class="btn btn-primary btn-pill-label" id="cardInstallBtn" onclick="installPWAApp()">📲 安裝到手機主畫面</button>
 <button type="button" class="btn btn-ghost btn-pill-label" onclick="downloadAppIconPNG(512)">下載 512 PNG</button>
@@ -243,10 +243,11 @@ const DEFAULT_EXERCISE_POOL={
 const STORAGE_KEY='personal_workout_log_v1';
 const CUSTOM_POOL_KEY='personal_workout_custom_pool_v1';
 const HIDDEN_POOL_KEY='personal_workout_hidden_pool_v1';
+const APP_ICON_ASSET_URL='戴紅白頭帶的奔跑橘貓.png';
 const WK_NAMES=['日','一','二','三','四','五','六'];
-const CUSTOM_ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none"><g stroke="#4a1408" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path fill="#f97316" d="M132 340c-60 10-90-25-80-58 8-26 36-16 43 10 5 18 25 16 49 8z"/><ellipse fill="#f97316" cx="244" cy="442" rx="36" ry="24" transform="rotate(-18 244 442)"/><ellipse fill="#fff" cx="166" cy="418" rx="42" ry="27" transform="rotate(-27 166 418)"/><path fill="#f97316" d="M395 232c37-40 81-28 73 10-6 30-44 50-72 38z"/><ellipse fill="#f97316" cx="276" cy="318" rx="146" ry="126" transform="rotate(-24 276 318)"/><path fill="#fff" stroke="none" d="M236 254c54-6 112 12 112 44 0 28-60 30-112 6z"/><path fill="#f97316" d="M212 126c-6-74 16-78 16-78 28-2 54 38 54 38z"/><path fill="#f472b6" stroke-width="6" d="M222 114c-2-44 10-46 10-46 16 0 34 24 34 24z"/><path fill="#f97316" d="M336 74c28-44 48-40 48-40 18 4 12 72 12 72z"/><path fill="#f472b6" stroke-width="6" d="M350 82c18-30 28-28 28-28 10 4 6 42 6 42z"/><ellipse fill="#f97316" cx="314" cy="162" rx="116" ry="96" transform="rotate(-5 314 162)"/><path fill="#fff" stroke="none" d="M326 84c22 52 106 64 106 64v120H192V166c102-8 134-82 134-82z"/><rect fill="#fff" stroke="#4a1408" stroke-width="9" x="184" y="106" width="256" height="44" rx="22"/><path fill="#dc2626" stroke="none" d="M196 119h232v18H196z"/><path fill="#fff" stroke="#4a1408" stroke-width="9" d="M198 136l-88 52 24 28 74-52z"/><path fill="#dc2626" stroke="none" d="M186 146l-66 39 10 12 64-44z"/><path fill="#fff" stroke="#4a1408" stroke-width="9" d="M196 138l-112 16 8 36 106-30z"/><path fill="#dc2626" stroke="none" d="M190 144l-94 14 4 14 92-22z"/><circle fill="#4a1408" stroke="none" cx="286" cy="164" r="18"/><circle fill="#4a1408" stroke="none" cx="374" cy="154" r="18"/><circle fill="#fff" stroke="none" cx="280" cy="158" r="6.5"/><circle fill="#fff" stroke="none" cx="368" cy="148" r="6.5"/><ellipse fill="#4a1408" stroke="none" cx="334" cy="164" rx="8" ry="5.5"/><path fill="none" stroke="#4a1408" stroke-width="6.5" d="M334 169q-4 13-14 9M334 169q8 12 16 5M234 174l26 4M236 194l26-4M410 156l26-8M412 174l26-2"/></g></svg>';
 let deferredInstallPrompt=null;
 const iconCache={};
+let uploadedIconPromise=null;
 function isRestCategory(cat){return cat==='低強度/休息'||cat==='休息日'||cat==='休息'}
 function normalizeHiddenPool(rawHidden){
 const hidden={};
@@ -291,10 +292,7 @@ if(unique.length)merged[cat]=unique;
 return merged;
 }
 function loadCustomPool(){
-try{
-const parsed=JSON.parse(localStorage.getItem(CUSTOM_POOL_KEY)||'{}');
-return sanitizeCustomPool(parsed);
-}catch{return{}}
+try{return sanitizeCustomPool(JSON.parse(localStorage.getItem(CUSTOM_POOL_KEY)||'{}'))}catch{return{}}
 }
 function saveCustomPool(pool){
 customExercisePool=sanitizeCustomPool(pool);
@@ -321,10 +319,7 @@ const encoded=encodeURIComponent(cat);
 const row=document.getElementById(`lib-add-row-${encoded}`);
 if(!row)return;
 row.classList.toggle('hidden');
-if(!row.classList.contains('hidden')){
-const inp=row.querySelector('input');
-if(inp)inp.focus();
-}
+if(!row.classList.contains('hidden')){const inp=row.querySelector('input');if(inp)inp.focus()}
 }
 function addExerciseToLibrary(cat){
 const encoded=encodeURIComponent(cat);
@@ -345,8 +340,7 @@ const currentOrdered=getCategoryExercises(cat);
 nextPool[cat]=[name,...currentOrdered];
 saveCustomPool(nextPool);
 if(inp)inp.value='';
-renderLibrary();
-renderCategories();
+renderLibrary();renderCategories();
 }
 function deleteLibraryExercise(cat,name,event){
 if(event)event.stopPropagation();
@@ -363,28 +357,18 @@ if(!Array.isArray(nextHidden[cat]))nextHidden[cat]=[];
 if(!nextHidden[cat].includes(name))nextHidden[cat].push(name);
 saveHiddenPool(nextHidden);
 }
-renderLibrary();
-renderCategories();
+renderLibrary();renderCategories();
 }
 function resetLibraryDefaults(){
 if(!confirm('要將各分類動作庫還原為預設清單與順序嗎？'))return;
-customExercisePool={};
-hiddenExercisePool={};
-try{
-localStorage.removeItem(CUSTOM_POOL_KEY);
-localStorage.removeItem(HIDDEN_POOL_KEY);
-}catch{}
-renderJSONPreview();
-renderLibrary();
-renderCategories();
+customExercisePool={};hiddenExercisePool={};
+try{localStorage.removeItem(CUSTOM_POOL_KEY);localStorage.removeItem(HIDDEN_POOL_KEY)}catch{}
+renderJSONPreview();renderLibrary();renderCategories();
 }
 let draggedLibItem=null;
 function handleLibDragStart(cat,name,event){
 draggedLibItem={cat,name};
-if(event&&event.dataTransfer){
-event.dataTransfer.effectAllowed='move';
-event.dataTransfer.setData('text/plain',JSON.stringify(draggedLibItem));
-}
+if(event&&event.dataTransfer){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',JSON.stringify(draggedLibItem))}
 if(event&&event.currentTarget)event.currentTarget.classList.add('dragging');
 }
 function handleLibDragEnd(event){
@@ -395,21 +379,17 @@ draggedLibItem=null;
 function handleLibPillDrop(targetCat,targetName,event){
 if(event){event.preventDefault();event.stopPropagation()}
 let payload=draggedLibItem;
-if(!payload&&event&&event.dataTransfer){
-try{payload=JSON.parse(event.dataTransfer.getData('text/plain')||'null')}catch{}
-}
+if(!payload&&event&&event.dataTransfer){try{payload=JSON.parse(event.dataTransfer.getData('text/plain')||'null')}catch{}}
 if(!payload||!payload.name)return;
-const sourceCat=payload.cat;
-const movingName=payload.name;
+const sourceCat=payload.cat,movingName=payload.name;
 if(!sourceCat||!targetCat)return;
 const sourceList=getCategoryExercises(sourceCat).filter(x=>x!==movingName);
 const targetList=sourceCat===targetCat?sourceList:getCategoryExercises(targetCat).filter(x=>x!==movingName);
 const insertIdx=targetName?targetList.indexOf(targetName):targetList.length;
 if(insertIdx>=0)targetList.splice(insertIdx,0,movingName);
 else targetList.push(movingName);
-if(sourceCat===targetCat){
-setCategoryExercisesOrder(targetCat,targetList);
-}else{
+if(sourceCat===targetCat){setCategoryExercisesOrder(targetCat,targetList)}
+else{
 setCategoryExercisesOrder(sourceCat,sourceList);
 setCategoryExercisesOrder(targetCat,targetList);
 const nextHidden=normalizeHiddenPool(hiddenExercisePool);
@@ -420,8 +400,7 @@ saveHiddenPool(nextHidden);
 }
 }
 draggedLibItem=null;
-renderLibrary();
-renderCategories();
+renderLibrary();renderCategories();
 }
 function toBase64UTF8(str){
 const bytes=new TextEncoder().encode(str);
@@ -429,38 +408,44 @@ let bin='';
 for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
 return btoa(bin);
 }
-function drawOrangeWhiteCatIcon(size=512){
-if(iconCache[size])return iconCache[size];
-const svgDataUrl='data:image/svg+xml;base64,'+toBase64UTF8(CUSTOM_ICON_SVG);
-iconCache[size]=svgDataUrl;
+function loadUploadedIconImage(){
+if(uploadedIconPromise)return uploadedIconPromise;
+uploadedIconPromise=new Promise(resolve=>{
+const img=new Image();
+img.crossOrigin='anonymous';
+img.onload=()=>resolve(img);
+img.onerror=()=>resolve(null);
+img.src=APP_ICON_ASSET_URL;
+});
+return uploadedIconPromise;
+}
+function renderIconToCanvas(size,img){
 const c=document.createElement('canvas');
 c.width=size;c.height=size;
 const ctx=c.getContext('2d');
-const img=new Image();
-img.onload=()=>{
 ctx.clearRect(0,0,size,size);
-ctx.drawImage(img,0,0,size,size);
-iconCache[size]=c.toDataURL('image/png');
-const previewImg=document.getElementById('appIconPreviewImg');
-if(previewImg&&size===512)previewImg.src=iconCache[size];
-const favLink=document.getElementById('dynamicFavicon');
-if(favLink&&size===192)favLink.href=iconCache[size];
-const appleLink=document.getElementById('dynamicAppleIcon');
-if(appleLink&&size===192)appleLink.href=iconCache[size];
-};
-img.src=svgDataUrl;
-return svgDataUrl;
+if(img&&img.naturalWidth&&img.naturalHeight){
+const pad=size*0.04;
+const avail=size-pad*2;
+const ratio=Math.min(avail/img.naturalWidth,avail/img.naturalHeight);
+const w=img.naturalWidth*ratio;
+const h=img.naturalHeight*ratio;
+ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
 }
-function setupPWA(){
-try{
-const icon192=drawOrangeWhiteCatIcon(192);
-const icon512=drawOrangeWhiteCatIcon(512);
+return c.toDataURL('image/png');
+}
+function drawOrangeWhiteCatIcon(size=512){
+if(iconCache[size])return iconCache[size];
+iconCache[size]=APP_ICON_ASSET_URL;
+return APP_ICON_ASSET_URL;
+}
+function applyIconAssets(manifestIconUrl){
 const previewImg=document.getElementById('appIconPreviewImg');
-if(previewImg)previewImg.src=icon512;
+if(previewImg)previewImg.src=manifestIconUrl||APP_ICON_ASSET_URL;
 const favLink=document.getElementById('dynamicFavicon');
-if(favLink)favLink.href=icon192;
+if(favLink)favLink.href=manifestIconUrl||APP_ICON_ASSET_URL;
 const appleLink=document.getElementById('dynamicAppleIcon');
-if(appleLink)appleLink.href=icon192;
+if(appleLink)appleLink.href=manifestIconUrl||APP_ICON_ASSET_URL;
 const baseUrl=location.origin+location.pathname;
 const scopeUrl=location.pathname.endsWith('/')?baseUrl:(location.origin+location.pathname.substring(0,location.pathname.lastIndexOf('/')+1));
 const manifestObj={
@@ -475,13 +460,21 @@ orientation:'portrait',
 background_color:'#0b1117',
 theme_color:'#0b1117',
 icons:[
-{src:icon192,sizes:'192x192',type:'image/svg+xml',purpose:'any'},
-{src:icon512,sizes:'512x512',type:'image/svg+xml',purpose:'any'}
+{src:manifestIconUrl||APP_ICON_ASSET_URL,sizes:'192x192',type:'image/png',purpose:'any'},
+{src:manifestIconUrl||APP_ICON_ASSET_URL,sizes:'512x512',type:'image/png',purpose:'any'}
 ]
 };
 const manifestLink=document.getElementById('dynamicManifest');
 if(manifestLink)manifestLink.href='data:application/manifest+json;base64,'+toBase64UTF8(JSON.stringify(manifestObj));
-}catch{}
+}
+function setupPWA(){
+applyIconAssets(APP_ICON_ASSET_URL);
+loadUploadedIconImage().then(img=>{
+if(!img)return;
+iconCache[192]=renderIconToCanvas(192,img);
+iconCache[512]=renderIconToCanvas(512,img);
+applyIconAssets(iconCache[512]||APP_ICON_ASSET_URL);
+});
 const isStandalone=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone===true;
 if(isStandalone){
 const topBtn=document.getElementById('topInstallBtn');
@@ -517,12 +510,11 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 if(isIOS)alert('請先移除舊捷徑，再點選 Safari 下方的「分享」圖示，選擇「加入主畫面」。');
 else alert('請點選瀏覽器右上角「⋮」選單，選擇「加到主畫面」或「安裝應用程式」（須在 HTTPS 網址開啟，例如 GitHub Pages）。');
 }
-function downloadAppIconPNG(size=512){
-const src=iconCache[size]||drawOrangeWhiteCatIcon(size);
+async function downloadAppIconPNG(size=512){
+const img=await loadUploadedIconImage();
+const dataUrl=img?renderIconToCanvas(size,img):APP_ICON_ASSET_URL;
 const a=document.createElement('a');
-a.href=src;
-a.download=src.startsWith('data:image/png')?`workout-cat-transparent-${size}.png`:`workout-cat-transparent-${size}.svg`;
-a.click();
+a.href=dataUrl;a.download=`workout-cat-icon-${size}.png`;a.click();
 }
 function formatToday(){
 const now=new Date();
@@ -566,9 +558,7 @@ return cleaned;
 function describeStorageKey(key){
 if(key===STORAGE_KEY)return '純本機主紀錄';
 const prefix=`${STORAGE_KEY}__sync_`;
-if(key.startsWith(prefix)){
-try{return `先前同步鍵：${decodeURIComponent(key.slice(prefix.length))}`}catch{return key}
-}
+if(key.startsWith(prefix)){try{return `先前同步鍵：${decodeURIComponent(key.slice(prefix.length))}`}catch{return key}}
 return key;
 }
 function scanAllStorageCandidates(){
@@ -604,9 +594,7 @@ const raw=JSON.parse(localStorage.getItem(sourceKey)||'{}');
 const restored=cleanEmptyRecords(raw);
 if(!Object.keys(restored).length)return alert('該鍵值內無可復原的紀錄');
 db={...restored,...db};
-saveDB();
-activeCategory=db[selectedDate]?.category||'重量訓練';
-renderAll();
+saveDB();activeCategory=db[selectedDate]?.category||'重量訓練';renderAll();
 alert(`已復原並合併 ${Object.keys(restored).length} 天的紀錄`);
 }catch{alert('復原失敗')}
 }
@@ -618,10 +606,7 @@ let didDragStrip=false,didDragOverview=false;
 const draggedTrackSet=new WeakSet();
 const expandedOverviewDates=new Set();
 let editingItemKey='';
-function saveDB(){
-try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch{}
-renderJSONPreview();renderStorageCandidates();
-}
+function saveDB(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch{}renderJSONPreview();renderStorageCandidates()}
 function getMonthDates(ym){
 const parts=String(ym||'').split('-');
 const y=Number(parts[0])||new Date().getFullYear();
@@ -668,10 +653,7 @@ const strip=document.getElementById('dateStrip');
 if(!strip)return;
 const ym=selectedDate.slice(0,7),dates=getMonthDates(ym),todayStr=formatToday();
 const chipsHtml=dates.map(d=>{
-const dayObj=db[d];
-const hasLog=isDayRecorded(dayObj);
-const isRestOnly=isDayRestOnlyOrRest(dayObj);
-const isToday=d===todayStr;
+const dayObj=db[d],hasLog=isDayRecorded(dayObj),isRestOnly=isDayRestOnlyOrRest(dayObj),isToday=d===todayStr;
 const classes=['date-chip'];
 if(hasLog)classes.push('has-log');
 if(isRestOnly)classes.push('rest-day');
@@ -691,36 +673,12 @@ tracks.forEach(track=>{
 if(track.dataset.dragBound)return;
 track.dataset.dragBound='1';
 let isDown=false,startX=0,startScrollLeft=0;
-track.addEventListener('mousedown',e=>{
-if(track.scrollWidth<=track.clientWidth+1)return;
-isDown=true;draggedTrackSet.delete(track);track.classList.add('dragging');
-startX=e.pageX-track.offsetLeft;startScrollLeft=track.scrollLeft;
-});
-window.addEventListener('mouseup',()=>{
-if(!isDown)return;isDown=false;track.classList.remove('dragging');
-setTimeout(()=>draggedTrackSet.delete(track),0);
-});
-track.addEventListener('mousemove',e=>{
-if(!isDown)return;
-const x=e.pageX-track.offsetLeft,walk=(x-startX)*1.2;
-if(Math.abs(walk)>3)draggedTrackSet.add(track);
-track.scrollLeft=startScrollLeft-walk;
-});
-track.addEventListener('touchstart',e=>{
-if(track.scrollWidth<=track.clientWidth+1||!e.touches.length)return;
-isDown=true;draggedTrackSet.delete(track);
-startX=e.touches[0].pageX;startScrollLeft=track.scrollLeft;
-},{passive:true});
-track.addEventListener('touchmove',e=>{
-if(!isDown||!e.touches.length)return;
-const walk=(e.touches[0].pageX-startX)*1.15;
-if(Math.abs(walk)>3)draggedTrackSet.add(track);
-track.scrollLeft=startScrollLeft-walk;
-},{passive:true});
-track.addEventListener('touchend',()=>{
-isDown=false;
-setTimeout(()=>draggedTrackSet.delete(track),0);
-});
+track.addEventListener('mousedown',e=>{if(track.scrollWidth<=track.clientWidth+1)return;isDown=true;draggedTrackSet.delete(track);track.classList.add('dragging');startX=e.pageX-track.offsetLeft;startScrollLeft=track.scrollLeft});
+window.addEventListener('mouseup',()=>{if(!isDown)return;isDown=false;track.classList.remove('dragging');setTimeout(()=>draggedTrackSet.delete(track),0)});
+track.addEventListener('mousemove',e=>{if(!isDown)return;const x=e.pageX-track.offsetLeft,walk=(x-startX)*1.2;if(Math.abs(walk)>3)draggedTrackSet.add(track);track.scrollLeft=startScrollLeft-walk});
+track.addEventListener('touchstart',e=>{if(track.scrollWidth<=track.clientWidth+1||!e.touches.length)return;isDown=true;draggedTrackSet.delete(track);startX=e.touches[0].pageX;startScrollLeft=track.scrollLeft},{passive:true});
+track.addEventListener('touchmove',e=>{if(!isDown||!e.touches.length)return;const walk=(e.touches[0].pageX-startX)*1.15;if(Math.abs(walk)>3)draggedTrackSet.add(track);track.scrollLeft=startScrollLeft-walk},{passive:true});
+track.addEventListener('touchend',()=>{isDown=false;setTimeout(()=>draggedTrackSet.delete(track),0)});
 });
 }
 function handleCatBtnClick(btn,cat){
@@ -780,7 +738,8 @@ renderCategories();renderDayEntries();
 function updateOverviewDateCategory(d,newCat){
 if(!db[d]||!newCat)return;
 db[d].category=newCat;
-if(isRestCategory(newCat)){db[d].restMarked=true}else{delete db[d].restMarked}
+if(isRestCategory(newCat))db[d].restMarked=true;
+else delete db[d].restMarked;
 if(d===selectedDate)activeCategory=newCat;
 saveDB();renderDateStrip();renderOverview();renderDayEntries();
 }
@@ -791,13 +750,8 @@ if(alreadyMarked){
 if(day){
 delete day.restMarked;
 const hasEx=Array.isArray(day.exercises)&&day.exercises.length>0;
-if(hasEx){
-if(isRestCategory(day.category))day.category='重量訓練';
-activeCategory=day.category;
-}else{
-delete db[selectedDate];
-activeCategory='重量訓練';
-}
+if(hasEx){if(isRestCategory(day.category))day.category='重量訓練';activeCategory=day.category}
+else{delete db[selectedDate];activeCategory='重量訓練'}
 }
 saveDB();renderAll();return;
 }
@@ -844,11 +798,7 @@ function saveStrengthEntry(){
 const name=document.getElementById('exNameInput').value.trim();
 if(!name)return alert('請輸入動作名稱');
 const rows=[...document.querySelectorAll('#setsContainer .row-3')];
-const sets=rows.map((r,i)=>({
-set:i+1,
-reps:r.querySelector('.set-reps').value.trim(),
-weight:r.querySelector('.set-wt').value.trim()
-})).filter(s=>s.reps||s.weight);
+const sets=rows.map((r,i)=>({set:i+1,reps:r.querySelector('.set-reps').value.trim(),weight:r.querySelector('.set-wt').value.trim()})).filter(s=>s.reps||s.weight);
 if(!db[selectedDate])db[selectedDate]={category:activeCategory,exercises:[]};
 db[selectedDate].category=activeCategory;
 if(isRestCategory(activeCategory))db[selectedDate].restMarked=true;
@@ -923,11 +873,7 @@ if(!nameVal)return alert('請輸入動作名稱');
 const newDateVal=(card.querySelector('.ov-ex-date')?.value||'').trim();
 const targetDate=/^\d{4}-\d{2}-\d{2}$/.test(newDateVal)?newDateVal:d;
 const setRows=[...card.querySelectorAll('.ov-set-row')];
-const sets=setRows.map((r,i)=>({
-set:i+1,
-reps:r.querySelector('.ov-set-reps')?.value.trim()||'',
-weight:r.querySelector('.ov-set-wt')?.value.trim()||''
-})).filter(s=>s.reps||s.weight);
+const sets=setRows.map((r,i)=>({set:i+1,reps:r.querySelector('.ov-set-reps')?.value.trim()||'',weight:r.querySelector('.ov-set-wt')?.value.trim()||''})).filter(s=>s.reps||s.weight);
 const updatedEx={name:nameVal,sets};
 day.exercises.splice(exIdx,1);
 if(!isDayRecorded(day)){delete db[d];expandedOverviewDates.delete(d)}
@@ -994,14 +940,9 @@ return `<div style="margin-bottom:14px;"><div class="lib-cat-header"><span class
 }
 function switchToLogAndPick(cat,exName){
 activeCategory=cat;
-if(db[selectedDate]&&isDayRecorded(db[selectedDate])){
-db[selectedDate].category=cat;
-saveDB();
-}
+if(db[selectedDate]&&isDayRecorded(db[selectedDate])){db[selectedDate].category=cat;saveDB()}
 const logBtn=document.querySelector('.nav-btn[data-tab="tab-log"]');
-switchTab('tab-log',logBtn);
-renderAll();
-pickExercise(exName);
+switchTab('tab-log',logBtn);renderAll();pickExercise(exName);
 }
 function parseNum(str){
 if(!str)return 0;
@@ -1012,28 +953,21 @@ function estimateStrokeCount(name){
 const strokeMap={'啞':15,'鈴':13,'槓':10,'握':12,'推':11,'深':11,'蹲':13,'肩':11,'腿':13,'側':11,'坐':7,'式':8,'胸':10,'滑':12,'輪':15,'下':3,'拉':8,'機':16,'械':11,'水':4,'平':5,'划':6,'船':11,'部':11,'捲':14,'腹':10,'重':9,'訓':10,'椅':8,'懸':20,'吊':6,'引':4,'體':23,'向':6,'上':3,'趴':8,'Y':1,'轉':18,'地':6,'雷':13,'管':14,'爆':19,'發':12,'單':12,'軀':18,'幹':12,'旋':11,'R':1,'D':1,'L':1,'哥':10,'本':5,'哈':9,'根':10,'棒':12,'分':4,'反':4,'飛':9,'鳥':11,'大':3,'寬':12,'內':4,'外':5,'收':5,'直':8,'臂':17,'複':14,'合':6,'跑':12,'步':8,'慢':14,'游':12,'泳':8,'2':1,'0':1,'間':12,'歇':12};
 let total=0;
 for(const ch of String(name||'')){
-if(strokeMap[ch]!==undefined){total+=strokeMap[ch]}
-else if(/[\u4e00-\u9fff]/.test(ch)){total+=10}
-else{total+=1}
+if(strokeMap[ch]!==undefined)total+=strokeMap[ch];
+else if(/[\u4e00-\u9fff]/.test(ch))total+=10;
+else total+=1;
 }
 return total;
 }
 function compareChartExerciseNames(a,b,occurrenceMap){
-const aHasDumbbell=a.includes('啞鈴');
-const bHasDumbbell=b.includes('啞鈴');
+const aHasDumbbell=a.includes('啞鈴'),bHasDumbbell=b.includes('啞鈴');
 if(aHasDumbbell!==bHasDumbbell)return aHasDumbbell?-1:1;
-
-const aHasBarbell=a.includes('槓鈴');
-const bHasBarbell=b.includes('槓鈴');
+const aHasBarbell=a.includes('槓鈴'),bHasBarbell=b.includes('槓鈴');
 if(aHasBarbell!==bHasBarbell)return aHasBarbell?-1:1;
-
-const aDup=(occurrenceMap.get(a)||0)>1;
-const bDup=(occurrenceMap.get(b)||0)>1;
+const aDup=(occurrenceMap.get(a)||0)>1,bDup=(occurrenceMap.get(b)||0)>1;
 if(aDup!==bDup)return aDup?-1:1;
-
 const strokeDiff=estimateStrokeCount(b)-estimateStrokeCount(a);
 if(strokeDiff!==0)return strokeDiff;
-
 return b.localeCompare(a,'zh-Hant');
 }
 function renderChartExerciseOptions(preferredName=null){
@@ -1044,10 +978,7 @@ const occurrenceMap=new Map();
 Object.keys(db).sort().forEach(d=>{
 const daySeen=new Set();
 (db[d].exercises||[]).forEach(ex=>{
-if(ex.name&&!daySeen.has(ex.name)){
-daySeen.add(ex.name);
-occurrenceMap.set(ex.name,(occurrenceMap.get(ex.name)||0)+1);
-}
+if(ex.name&&!daySeen.has(ex.name)){daySeen.add(ex.name);occurrenceMap.set(ex.name,(occurrenceMap.get(ex.name)||0)+1)}
 });
 });
 const list=[...occurrenceMap.keys()].sort((a,b)=>compareChartExerciseNames(a,b,occurrenceMap));
@@ -1083,13 +1014,7 @@ const first=points[0],latest=points[points.length-1],bestWt=Math.max(...points.m
 container.innerHTML=`<div class="chart-wrap"><div class="chart-legend"><span><i class="legend-dot" style="background:#22d3ee;"></i>最高重量 (kg)</span><span><i class="legend-dot" style="background:#a3e635;"></i>單次總訓練量</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;"><line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#273749" stroke-width="1"/><line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#273749" stroke-width="1"/><text x="${padL-4}" y="${padT+4}" fill="#8fa3b8" font-size="8" text-anchor="end">${maxWeightVal}</text><text x="${padL-4}" y="${H-padB}" fill="#8fa3b8" font-size="8" text-anchor="end">0</text>${points.length>1?`<polyline fill="none" stroke="#a3e635" stroke-width="1.8" stroke-dasharray="4 3" points="${volLine}"/>`:''}${points.length>1?`<polyline fill="none" stroke="#22d3ee" stroke-width="2.2" points="${weightLine}"/>`:''}${volDots}${weightDots}${xLabels}</svg><div class="chart-stats"><div class="stat-box"><div class="val">${bestWt} kg</div><div class="lbl">歷史最高重</div></div><div class="stat-box"><div class="val">${latest.maxWt} kg</div><div class="lbl">最近一次</div></div><div class="stat-box"><div class="val" style="color:${diffWt>=0?'var(--accent-2)':'var(--danger)'};">${diffText}</div><div class="lbl">首末變化</div></div></div></div>`;
 }
 function buildBackupPayload(){
-return {
-version:2,
-updatedAt:new Date().toISOString(),
-data:db,
-customPool:sanitizeCustomPool(customExercisePool),
-hiddenPool:normalizeHiddenPool(hiddenExercisePool)
-};
+return {version:2,updatedAt:new Date().toISOString(),data:db,customPool:sanitizeCustomPool(customExercisePool),hiddenPool:normalizeHiddenPool(hiddenExercisePool)};
 }
 function extractImportedBundle(parsed){
 if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return null;
@@ -1102,20 +1027,14 @@ return {data:cleanEmptyRecords(rawData),customPool:sanitizeCustomPool(rawPool),h
 }
 return {data:cleanEmptyRecords(parsed),customPool:{},hiddenPool:{}};
 }
-function renderJSONPreview(){
-const el=document.getElementById('jsonPreview');
-if(el)el.textContent=JSON.stringify(buildBackupPayload(),null,2);
-}
+function renderJSONPreview(){const el=document.getElementById('jsonPreview');if(el)el.textContent=JSON.stringify(buildBackupPayload(),null,2)}
 function exportJSON(){
 const blob=new Blob([JSON.stringify(buildBackupPayload(),null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob);
-const a=document.createElement('a');
-a.href=url;a.download=`運動紀錄備份_${formatToday()}.json`;a.click();
-URL.revokeObjectURL(url);
+const a=document.createElement('a');a.href=url;a.download=`運動紀錄備份_${formatToday()}.json`;a.click();URL.revokeObjectURL(url);
 }
 function importJSON(event){
-const file=event.target.files[0];
-if(!file)return;
+const file=event.target.files[0];if(!file)return;
 const reader=new FileReader();
 reader.onload=e=>{
 try{
@@ -1130,10 +1049,7 @@ saveDB();renderAll();alert('已匯入備份資料與動作庫設定');
 };
 reader.readAsText(file);event.target.value='';
 }
-function clearAllData(){
-if(!confirm('確定要清空本機所有運動紀錄嗎？建議先匯出備份。'))return;
-db={};saveDB();renderAll();
-}
+function clearAllData(){if(!confirm('確定要清空本機所有運動紀錄嗎？建議先匯出備份。'))return;db={};saveDB();renderAll()}
 function switchTab(tabId,btn){
 ['tab-log','tab-overview','tab-library','tab-chart','tab-storage'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',id!==tabId)});
 document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
@@ -1141,16 +1057,10 @@ if(btn)btn.classList.add('active');
 }
 let stopwatchElapsedMs=0,stopwatchLastTick=0,stopwatchId=null;
 function formatStopwatch(ms){
-const totalHundredths=Math.floor(Math.max(0,ms)/10);
-const hundredths=totalHundredths%100;
-const totalSec=Math.floor(totalHundredths/100);
-const secs=totalSec%60;
-const mins=Math.floor(totalSec/60);
+const totalHundredths=Math.floor(Math.max(0,ms)/10),hundredths=totalHundredths%100,totalSec=Math.floor(totalHundredths/100),secs=totalSec%60,mins=Math.floor(totalSec/60);
 return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}:${String(hundredths).padStart(2,'0')}`;
 }
-function getCurrentStopwatchMs(){
-return stopwatchId?(stopwatchElapsedMs+(performance.now()-stopwatchLastTick)):stopwatchElapsedMs;
-}
+function getCurrentStopwatchMs(){return stopwatchId?(stopwatchElapsedMs+(performance.now()-stopwatchLastTick)):stopwatchElapsedMs}
 function syncStopwatchUI(){
 const isRunning=Boolean(stopwatchId),btn=document.getElementById('timerToggleBtn'),numEl=document.getElementById('timerDisplay');
 if(btn){btn.textContent=isRunning?'❚❚':'▶';btn.setAttribute('aria-label',isRunning?'暫停碼表':'開始碼表')}
@@ -1158,14 +1068,8 @@ if(numEl)numEl.textContent=formatStopwatch(getCurrentStopwatchMs());
 }
 function resetTimer(){clearInterval(stopwatchId);stopwatchId=null;stopwatchElapsedMs=0;stopwatchLastTick=0;syncStopwatchUI()}
 function toggleTimer(){
-if(stopwatchId){
-stopwatchElapsedMs+=performance.now()-stopwatchLastTick;
-clearInterval(stopwatchId);stopwatchId=null;stopwatchLastTick=0;syncStopwatchUI();
-}else{
-stopwatchLastTick=performance.now();
-stopwatchId=setInterval(syncStopwatchUI,50);
-syncStopwatchUI();
-}
+if(stopwatchId){stopwatchElapsedMs+=performance.now()-stopwatchLastTick;clearInterval(stopwatchId);stopwatchId=null;stopwatchLastTick=0;syncStopwatchUI()}
+else{stopwatchLastTick=performance.now();stopwatchId=setInterval(syncStopwatchUI,50);syncStopwatchUI()}
 }
 function renderAll(){
 try{
