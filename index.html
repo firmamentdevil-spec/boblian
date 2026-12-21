@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="運動紀錄"/>
 <title>運動紀錄 App</title>
+<link id="dynamicManifest" rel="manifest" href=""/>
 <link id="dynamicFavicon" rel="icon" type="image/png" href=""/>
 <link id="dynamicAppleIcon" rel="apple-touch-icon" href=""/>
 <style>
@@ -201,13 +202,14 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 <div class="card-title" style="margin-bottom:8px;">安裝到手機與 App 圖示</div>
 <div class="app-icon-preview-box">
-<div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" alt="內建透明底橘貓圖示"/></div>
+<div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" alt="戴紅白頭帶的奔跑橘貓圖示"/></div>
 <div style="flex:1;min-width:0;">
-<div style="font-size:13px;font-weight:700;margin-bottom:4px;" id="iconStatusTitle">App 內建圖示已套用</div>
-<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">由 App 啟動時自動繪製並套用透明底圖示，無需外部檔案。</div>
+<div style="font-size:13px;font-weight:700;margin-bottom:4px;">透明背景 · 戴紅白頭帶的奔跑橘貓</div>
+<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">透明底橘貓啟動圖示；若舊捷徑殘留舊圖示，請移除舊捷徑後再安裝。</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 <button type="button" class="btn btn-primary btn-pill-label" id="cardInstallBtn" onclick="installPWAApp()">📲 安裝到手機主畫面</button>
-<button type="button" class="btn btn-ghost btn-pill-label" onclick="reapplyBuiltInIcon()">重新套用圖示</button>
+<button type="button" class="btn btn-ghost btn-pill-label" onclick="downloadAppIconPNG(512)">下載 512 PNG</button>
+<button type="button" class="btn btn-ghost btn-pill-label" onclick="downloadAppIconPNG(192)">下載 192 PNG</button>
 </div>
 </div>
 </div>
@@ -242,6 +244,7 @@ const STORAGE_KEY='personal_workout_log_v1';
 const CUSTOM_POOL_KEY='personal_workout_custom_pool_v1';
 const HIDDEN_POOL_KEY='personal_workout_hidden_pool_v1';
 const WK_NAMES=['日','一','二','三','四','五','六'];
+const CUSTOM_ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none"><g stroke="#4a1408" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path fill="#f97316" d="M132 340c-60 10-90-25-80-58 8-26 36-16 43 10 5 18 25 16 49 8z"/><ellipse fill="#f97316" cx="244" cy="442" rx="36" ry="24" transform="rotate(-18 244 442)"/><ellipse fill="#fff" cx="166" cy="418" rx="42" ry="27" transform="rotate(-27 166 418)"/><path fill="#f97316" d="M395 232c37-40 81-28 73 10-6 30-44 50-72 38z"/><ellipse fill="#f97316" cx="276" cy="318" rx="146" ry="126" transform="rotate(-24 276 318)"/><path fill="#fff" stroke="none" d="M236 254c54-6 112 12 112 44 0 28-60 30-112 6z"/><path fill="#f97316" d="M212 126c-6-74 16-78 16-78 28-2 54 38 54 38z"/><path fill="#f472b6" stroke-width="6" d="M222 114c-2-44 10-46 10-46 16 0 34 24 34 24z"/><path fill="#f97316" d="M336 74c28-44 48-40 48-40 18 4 12 72 12 72z"/><path fill="#f472b6" stroke-width="6" d="M350 82c18-30 28-28 28-28 10 4 6 42 6 42z"/><ellipse fill="#f97316" cx="314" cy="162" rx="116" ry="96" transform="rotate(-5 314 162)"/><path fill="#fff" stroke="none" d="M326 84c22 52 106 64 106 64v120H192V166c102-8 134-82 134-82z"/><rect fill="#fff" stroke="#4a1408" stroke-width="9" x="184" y="106" width="256" height="44" rx="22"/><path fill="#dc2626" stroke="none" d="M196 119h232v18H196z"/><path fill="#fff" stroke="#4a1408" stroke-width="9" d="M198 136l-88 52 24 28 74-52z"/><path fill="#dc2626" stroke="none" d="M186 146l-66 39 10 12 64-44z"/><path fill="#fff" stroke="#4a1408" stroke-width="9" d="M196 138l-112 16 8 36 106-30z"/><path fill="#dc2626" stroke="none" d="M190 144l-94 14 4 14 92-22z"/><circle fill="#4a1408" stroke="none" cx="286" cy="164" r="18"/><circle fill="#4a1408" stroke="none" cx="374" cy="154" r="18"/><circle fill="#fff" stroke="none" cx="280" cy="158" r="6.5"/><circle fill="#fff" stroke="none" cx="368" cy="148" r="6.5"/><ellipse fill="#4a1408" stroke="none" cx="334" cy="164" rx="8" ry="5.5"/><path fill="none" stroke="#4a1408" stroke-width="6.5" d="M334 169q-4 13-14 9M334 169q8 12 16 5M234 174l26 4M236 194l26-4M410 156l26-8M412 174l26-2"/></g></svg>';
 let deferredInstallPrompt=null;
 const iconCache={};
 function isRestCategory(cat){return cat==='低強度/休息'||cat==='休息日'||cat==='休息'}
@@ -250,428 +253,926 @@ const hidden={};
 if(!rawHidden||typeof rawHidden!=='object'||Array.isArray(rawHidden))return hidden;
 CATEGORIES.forEach(cat=>{
 if(isRestCategory(cat))return;
-if(Array.isArray(rawHidden[cat]))hidden[cat]=[...new Set(rawHidden[cat].map(x=>String(x||'').trim()).filter(Boolean))];
+if(Array.isArray(rawHidden[cat])){
+hidden[cat]=[...new Set(rawHidden[cat].map(x=>String(x||'').trim()).filter(Boolean))];
+}
 });
 return hidden;
 }
-function loadHiddenPool(){try{return normalizeHiddenPool(JSON.parse(localStorage.getItem(HIDDEN_POOL_KEY)||'{}'))}catch{return{}}}
-function saveHiddenPool(hidden){hiddenExercisePool=normalizeHiddenPool(hidden);try{localStorage.setItem(HIDDEN_POOL_KEY,JSON.stringify(hiddenExercisePool))}catch{}}
+function loadHiddenPool(){
+try{return normalizeHiddenPool(JSON.parse(localStorage.getItem(HIDDEN_POOL_KEY)||'{}'))}catch{return{}}
+}
+function saveHiddenPool(hidden){
+hiddenExercisePool=normalizeHiddenPool(hidden);
+try{localStorage.setItem(HIDDEN_POOL_KEY,JSON.stringify(hiddenExercisePool))}catch{}
+}
 let hiddenExercisePool=loadHiddenPool();
 function sanitizeCustomPool(rawPool){
 const cleaned={};
 if(!rawPool||typeof rawPool!=='object'||Array.isArray(rawPool))return cleaned;
 CATEGORIES.forEach(cat=>{
 if(isRestCategory(cat))return;
-const valid=[...new Set((Array.isArray(rawPool[cat])?rawPool[cat]:[]).map(x=>String(x||'').trim()).filter(Boolean))];
+const items=Array.isArray(rawPool[cat])?rawPool[cat]:[];
+const valid=[...new Set(items.map(x=>String(x||'').trim()).filter(Boolean))];
 if(valid.length)cleaned[cat]=valid;
 });
 return cleaned;
 }
 function mergeCustomPools(basePool,extraPool){
-const a=sanitizeCustomPool(basePool),b=sanitizeCustomPool(extraPool),merged={};
+const a=sanitizeCustomPool(basePool);
+const b=sanitizeCustomPool(extraPool);
+const merged={};
 CATEGORIES.forEach(cat=>{
 if(isRestCategory(cat))return;
-const unique=[...new Set([...(a[cat]||[]),...(b[cat]||[])].filter(Boolean))];
+const combined=[...(a[cat]||[]),...(b[cat]||[])].filter(Boolean);
+const unique=[...new Set(combined)];
 if(unique.length)merged[cat]=unique;
 });
 return merged;
 }
-function loadCustomPool(){try{return sanitizeCustomPool(JSON.parse(localStorage.getItem(CUSTOM_POOL_KEY)||'{}'))}catch{return{}}}
-function saveCustomPool(pool){customExercisePool=sanitizeCustomPool(pool);try{localStorage.setItem(CUSTOM_POOL_KEY,JSON.stringify(customExercisePool))}catch{}renderJSONPreview()}
+function loadCustomPool(){
+try{
+const parsed=JSON.parse(localStorage.getItem(CUSTOM_POOL_KEY)||'{}');
+return sanitizeCustomPool(parsed);
+}catch{return{}}
+}
+function saveCustomPool(pool){
+customExercisePool=sanitizeCustomPool(pool);
+try{localStorage.setItem(CUSTOM_POOL_KEY,JSON.stringify(customExercisePool))}catch{}
+renderJSONPreview();
+}
 let customExercisePool=loadCustomPool();
 function getCategoryExercises(cat){
 if(isRestCategory(cat))return[];
 const hidden=new Set(hiddenExercisePool[cat]||[]);
-return [...(customExercisePool[cat]||[]),...(DEFAULT_EXERCISE_POOL[cat]||[])].filter((n,i,a)=>n&&a.indexOf(n)===i&&!hidden.has(n));
+const customList=Array.isArray(customExercisePool[cat])?customExercisePool[cat]:[];
+const defaultList=DEFAULT_EXERCISE_POOL[cat]||[];
+return [...customList,...defaultList].filter((name,idx,arr)=>name&&arr.indexOf(name)===idx&&!hidden.has(name));
 }
 function setCategoryExercisesOrder(cat,orderedNames){
 if(isRestCategory(cat))return;
-const next=sanitizeCustomPool(customExercisePool);
-next[cat]=[...new Set((orderedNames||[]).map(x=>String(x||'').trim()).filter(Boolean))];
-saveCustomPool(next);
+const unique=[...new Set((orderedNames||[]).map(x=>String(x||'').trim()).filter(Boolean))];
+const nextCustom=sanitizeCustomPool(customExercisePool);
+nextCustom[cat]=unique;
+saveCustomPool(nextCustom);
 }
 function openAddExerciseForm(cat){
-const row=document.getElementById(`lib-add-row-${encodeURIComponent(cat)}`);
+const encoded=encodeURIComponent(cat);
+const row=document.getElementById(`lib-add-row-${encoded}`);
 if(!row)return;
 row.classList.toggle('hidden');
-if(!row.classList.contains('hidden'))row.querySelector('input')?.focus();
+if(!row.classList.contains('hidden')){
+const inp=row.querySelector('input');
+if(inp)inp.focus();
+}
 }
 function addExerciseToLibrary(cat){
-const row=document.getElementById(`lib-add-row-${encodeURIComponent(cat)}`);
-const inp=row?.querySelector('input');
-const name=inp?.value.trim()||'';
+const encoded=encodeURIComponent(cat);
+const row=document.getElementById(`lib-add-row-${encoded}`);
+const inp=row?row.querySelector('input'):null;
+const name=inp?inp.value.trim():'';
 if(!name)return alert('請輸入新動作名稱');
-if(getCategoryExercises(cat).includes(name))return alert('此分類已有相同動作');
+const existing=getCategoryExercises(cat);
+if(existing.includes(name))return alert('此分類已有相同動作');
 const nextHidden=normalizeHiddenPool(hiddenExercisePool);
-if(Array.isArray(nextHidden[cat])){nextHidden[cat]=nextHidden[cat].filter(x=>x!==name);if(!nextHidden[cat].length)delete nextHidden[cat];saveHiddenPool(nextHidden)}
+if(Array.isArray(nextHidden[cat])){
+nextHidden[cat]=nextHidden[cat].filter(item=>item!==name);
+if(!nextHidden[cat].length)delete nextHidden[cat];
+saveHiddenPool(nextHidden);
+}
 const nextPool=sanitizeCustomPool(customExercisePool);
-nextPool[cat]=[name,...getCategoryExercises(cat)];
+const currentOrdered=getCategoryExercises(cat);
+nextPool[cat]=[name,...currentOrdered];
 saveCustomPool(nextPool);
-inp.value='';renderLibrary();renderCategories();
+if(inp)inp.value='';
+renderLibrary();
+renderCategories();
 }
 function deleteLibraryExercise(cat,name,event){
 if(event)event.stopPropagation();
+const isDefault=(DEFAULT_EXERCISE_POOL[cat]||[]).includes(name);
 const nextPool=sanitizeCustomPool(customExercisePool);
-if(Array.isArray(nextPool[cat])){nextPool[cat]=nextPool[cat].filter(x=>x!==name);if(!nextPool[cat].length)delete nextPool[cat];saveCustomPool(nextPool)}
-if((DEFAULT_EXERCISE_POOL[cat]||[]).includes(name)){
+if(Array.isArray(nextPool[cat])){
+nextPool[cat]=nextPool[cat].filter(item=>item!==name);
+if(!nextPool[cat].length)delete nextPool[cat];
+saveCustomPool(nextPool);
+}
+if(isDefault){
 const nextHidden=normalizeHiddenPool(hiddenExercisePool);
-nextHidden[cat]=[...new Set([...(nextHidden[cat]||[]),name])];
+if(!Array.isArray(nextHidden[cat]))nextHidden[cat]=[];
+if(!nextHidden[cat].includes(name))nextHidden[cat].push(name);
 saveHiddenPool(nextHidden);
 }
-renderLibrary();renderCategories();
+renderLibrary();
+renderCategories();
 }
 function resetLibraryDefaults(){
 if(!confirm('要將各分類動作庫還原為預設清單與順序嗎？'))return;
-customExercisePool={};hiddenExercisePool={};
-try{localStorage.removeItem(CUSTOM_POOL_KEY);localStorage.removeItem(HIDDEN_POOL_KEY)}catch{}
-renderJSONPreview();renderLibrary();renderCategories();
+customExercisePool={};
+hiddenExercisePool={};
+try{
+localStorage.removeItem(CUSTOM_POOL_KEY);
+localStorage.removeItem(HIDDEN_POOL_KEY);
+}catch{}
+renderJSONPreview();
+renderLibrary();
+renderCategories();
 }
 let draggedLibItem=null;
-function handleLibDragStart(cat,name,e){draggedLibItem={cat,name};if(e?.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',JSON.stringify(draggedLibItem))}e?.currentTarget?.classList.add('dragging')}
-function handleLibDragEnd(e){e?.currentTarget?.classList.remove('dragging');document.querySelectorAll('#libraryList .pill-row.drag-over').forEach(el=>el.classList.remove('drag-over'));draggedLibItem=null}
-function handleLibPillDrop(targetCat,targetName,e){
-if(e){e.preventDefault();e.stopPropagation()}
+function handleLibDragStart(cat,name,event){
+draggedLibItem={cat,name};
+if(event&&event.dataTransfer){
+event.dataTransfer.effectAllowed='move';
+event.dataTransfer.setData('text/plain',JSON.stringify(draggedLibItem));
+}
+if(event&&event.currentTarget)event.currentTarget.classList.add('dragging');
+}
+function handleLibDragEnd(event){
+if(event&&event.currentTarget)event.currentTarget.classList.remove('dragging');
+document.querySelectorAll('#libraryList .pill-row.drag-over').forEach(el=>el.classList.remove('drag-over'));
+draggedLibItem=null;
+}
+function handleLibPillDrop(targetCat,targetName,event){
+if(event){event.preventDefault();event.stopPropagation()}
 let payload=draggedLibItem;
-if(!payload&&e?.dataTransfer){try{payload=JSON.parse(e.dataTransfer.getData('text/plain')||'null')}catch{}}
-if(!payload?.name||!payload.cat)return;
-const sourceList=getCategoryExercises(payload.cat).filter(x=>x!==payload.name);
-const targetList=payload.cat===targetCat?sourceList:getCategoryExercises(targetCat).filter(x=>x!==payload.name);
-const idx=targetName?targetList.indexOf(targetName):targetList.length;
-if(idx>=0)targetList.splice(idx,0,payload.name);else targetList.push(payload.name);
-setCategoryExercisesOrder(payload.cat,sourceList);
-if(payload.cat!==targetCat){
+if(!payload&&event&&event.dataTransfer){
+try{payload=JSON.parse(event.dataTransfer.getData('text/plain')||'null')}catch{}
+}
+if(!payload||!payload.name)return;
+const sourceCat=payload.cat;
+const movingName=payload.name;
+if(!sourceCat||!targetCat)return;
+const sourceList=getCategoryExercises(sourceCat).filter(x=>x!==movingName);
+const targetList=sourceCat===targetCat?sourceList:getCategoryExercises(targetCat).filter(x=>x!==movingName);
+const insertIdx=targetName?targetList.indexOf(targetName):targetList.length;
+if(insertIdx>=0)targetList.splice(insertIdx,0,movingName);
+else targetList.push(movingName);
+if(sourceCat===targetCat){
+setCategoryExercisesOrder(targetCat,targetList);
+}else{
+setCategoryExercisesOrder(sourceCat,sourceList);
 setCategoryExercisesOrder(targetCat,targetList);
 const nextHidden=normalizeHiddenPool(hiddenExercisePool);
-if(Array.isArray(nextHidden[targetCat])){nextHidden[targetCat]=nextHidden[targetCat].filter(x=>x!==payload.name);if(!nextHidden[targetCat].length)delete nextHidden[targetCat];saveHiddenPool(nextHidden)}
+if(Array.isArray(nextHidden[targetCat])){
+nextHidden[targetCat]=nextHidden[targetCat].filter(x=>x!==movingName);
+if(!nextHidden[targetCat].length)delete nextHidden[targetCat];
+saveHiddenPool(nextHidden);
 }
-draggedLibItem=null;renderLibrary();renderCategories();
 }
-function buildCatIconDataURL(size=512){
+draggedLibItem=null;
+renderLibrary();
+renderCategories();
+}
+function toBase64UTF8(str){
+const bytes=new TextEncoder().encode(str);
+let bin='';
+for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+return btoa(bin);
+}
+function drawOrangeWhiteCatIcon(size=512){
 if(iconCache[size])return iconCache[size];
-const c=document.createElement('canvas');c.width=size;c.height=size;
-const ctx=c.getContext('2d');ctx.clearRect(0,0,size,size);
-const s=size/512;ctx.save();ctx.scale(s,s);
-const ink='#4a1408',orange='#f97316',stripe='#ea580c',white='#ffffff',red='#ef4444';
-ctx.lineCap='round';ctx.lineJoin='round';
-ctx.beginPath();ctx.moveTo(132,340);ctx.bezierCurveTo(72,350,42,315,52,282);ctx.bezierCurveTo(60,256,88,266,95,292);ctx.bezierCurveTo(100,310,120,308,144,300);ctx.closePath();
-ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=stripe;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(72,272);ctx.lineTo(80,316);ctx.moveTo(96,294);ctx.lineTo(102,334);ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(244,442,36,24,-0.32,0,Math.PI*2);ctx.fillStyle=orange;ctx.fill();ctx.save();ctx.clip();ctx.fillStyle=white;ctx.fillRect(195,436,90,45);ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(166,418,42,27,-0.48,0,Math.PI*2);ctx.fillStyle=white;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(395,232);ctx.bezierCurveTo(432,192,476,204,468,242);ctx.bezierCurveTo(462,272,424,292,396,280);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(276,318,146,126,-0.42,0,Math.PI*2);ctx.fillStyle=orange;ctx.fill();ctx.save();ctx.clip();ctx.beginPath();ctx.ellipse(326,348,118,108,-0.38,0,Math.PI*2);ctx.fillStyle=white;ctx.fill();ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=12;ctx.stroke();
-ctx.beginPath();ctx.moveTo(232,262);ctx.bezierCurveTo(286,256,344,274,344,306);ctx.bezierCurveTo(344,334,284,336,232,312);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(212,126);ctx.quadraticCurveTo(206,52,228,48);ctx.quadraticCurveTo(256,46,282,86);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(336,74);ctx.quadraticCurveTo(364,30,384,34);ctx.quadraticCurveTo(402,38,396,106);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(314,162,116,96,-0.08,0,Math.PI*2);ctx.fillStyle=orange;ctx.fill();ctx.save();ctx.clip();ctx.beginPath();ctx.moveTo(326,84);ctx.quadraticCurveTo(348,136,432,148);ctx.lineTo(432,268);ctx.lineTo(192,268);ctx.lineTo(192,166);ctx.quadraticCurveTo(294,158,326,84);ctx.fillStyle=white;ctx.fill();ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=12;ctx.stroke();
-ctx.beginPath();ctx.moveTo(206,134);ctx.quadraticCurveTo(314,96,424,126);ctx.lineWidth=26;ctx.strokeStyle=white;ctx.stroke();ctx.lineWidth=12;ctx.strokeStyle=red;ctx.stroke();
-ctx.beginPath();ctx.moveTo(222,136);ctx.lineTo(132,190);ctx.lineTo(162,216);ctx.lineWidth=18;ctx.strokeStyle=white;ctx.stroke();ctx.lineWidth=8;ctx.strokeStyle=red;ctx.stroke();
-ctx.fillStyle=ink;ctx.beginPath();ctx.arc(286,164,17,0,Math.PI*2);ctx.arc(372,154,17,0,Math.PI*2);ctx.fill();
-ctx.fillStyle=white;ctx.beginPath();ctx.arc(281,158,6,0,Math.PI*2);ctx.arc(367,148,6,0,Math.PI*2);ctx.fill();
-ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(332,160,8,5.5,-0.1,0,Math.PI*2);ctx.fill();
-ctx.strokeStyle=ink;ctx.lineWidth=6.5;ctx.beginPath();ctx.moveTo(332,165);ctx.quadraticCurveTo(328,178,318,174);ctx.moveTo(332,165);ctx.quadraticCurveTo(340,177,348,170);ctx.stroke();
-ctx.restore();
-const url=c.toDataURL('image/png');iconCache[size]=url;return url;
-}
-function reapplyBuiltInIcon(){
-delete iconCache[192];delete iconCache[512];
-setupPWA();
+const svgDataUrl='data:image/svg+xml;base64,'+toBase64UTF8(CUSTOM_ICON_SVG);
+iconCache[size]=svgDataUrl;
+const c=document.createElement('canvas');
+c.width=size;c.height=size;
+const ctx=c.getContext('2d');
+const img=new Image();
+img.onload=()=>{
+ctx.clearRect(0,0,size,size);
+ctx.drawImage(img,0,0,size,size);
+iconCache[size]=c.toDataURL('image/png');
+const previewImg=document.getElementById('appIconPreviewImg');
+if(previewImg&&size===512)previewImg.src=iconCache[size];
+const favLink=document.getElementById('dynamicFavicon');
+if(favLink&&size===192)favLink.href=iconCache[size];
+const appleLink=document.getElementById('dynamicAppleIcon');
+if(appleLink&&size===192)appleLink.href=iconCache[size];
+};
+img.src=svgDataUrl;
+return svgDataUrl;
 }
 function setupPWA(){
 try{
-const icon192=buildCatIconDataURL(192),icon512=buildCatIconDataURL(512);
-const preview=document.getElementById('appIconPreviewImg');if(preview)preview.src=icon512;
-const fav=document.getElementById('dynamicFavicon');if(fav)fav.href=icon192;
-const apple=document.getElementById('dynamicAppleIcon');if(apple)apple.href=icon192;
-const titleEl=document.getElementById('iconStatusTitle');if(titleEl)titleEl.textContent='App 內建圖示已套用';
+const icon192=drawOrangeWhiteCatIcon(192);
+const icon512=drawOrangeWhiteCatIcon(512);
+const previewImg=document.getElementById('appIconPreviewImg');
+if(previewImg)previewImg.src=icon512;
+const favLink=document.getElementById('dynamicFavicon');
+if(favLink)favLink.href=icon192;
+const appleLink=document.getElementById('dynamicAppleIcon');
+if(appleLink)appleLink.href=icon192;
+const baseUrl=location.origin+location.pathname;
+const scopeUrl=location.pathname.endsWith('/')?baseUrl:(location.origin+location.pathname.substring(0,location.pathname.lastIndexOf('/')+1));
+const manifestObj={
+id:baseUrl,
+name:'運動紀錄 App',
+short_name:'運動紀錄',
+description:'個人重量訓練、衝浪與間歇運動紀錄',
+start_url:baseUrl,
+scope:scopeUrl,
+display:'standalone',
+orientation:'portrait',
+background_color:'#0b1117',
+theme_color:'#0b1117',
+icons:[
+{src:icon192,sizes:'192x192',type:'image/svg+xml',purpose:'any'},
+{src:icon512,sizes:'512x512',type:'image/svg+xml',purpose:'any'}
+]
+};
+const manifestLink=document.getElementById('dynamicManifest');
+if(manifestLink)manifestLink.href='data:application/manifest+json;base64,'+toBase64UTF8(JSON.stringify(manifestObj));
 }catch{}
 const isStandalone=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone===true;
 if(isStandalone){
-document.getElementById('topInstallBtn').textContent='已安裝 App';
-document.getElementById('cardInstallBtn').textContent='✓ 已在 App 模式執行';
-document.getElementById('pwaInstallHint').textContent='目前已透過主畫面獨立視窗執行。';
+const topBtn=document.getElementById('topInstallBtn');
+const cardBtn=document.getElementById('cardInstallBtn');
+const hint=document.getElementById('pwaInstallHint');
+if(topBtn)topBtn.textContent='已安裝 App';
+if(cardBtn)cardBtn.textContent='✓ 已在 App 模式執行';
+if(hint)hint.textContent='目前已透過手機主畫面獨立 App 模式開啟。';
 }
 }
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e});
-window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;setupPWA()});
-async function installPWAApp(){
-if(deferredInstallPrompt){deferredInstallPrompt.prompt();const c=await deferredInstallPrompt.userChoice;if(c?.outcome==='accepted')deferredInstallPrompt=null;return}
-alert(/iPad|iPhone|iPod/.test(navigator.userAgent)?'請在 Safari 點「分享」→「加入主畫面」。':'請點瀏覽器「⋮」→「加到主畫面」或「安裝應用程式」。');
-}
-function formatToday(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
-function formatSlashDate(d){const p=String(d||'').split('-');return p.length===3?`${p[0]}/${p[1]}/${p[2]}`:(d||'')}
-function getWeekdayText(d){const dt=new Date(d+'T00:00:00');return Number.isNaN(dt.getTime())?'':`週${WK_NAMES[dt.getDay()]}`}
-function escAttr(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function isDayRestOnlyOrRest(day){return Boolean(day&&(day.restMarked||isRestCategory(day.category))&&!(day.exercises&&day.exercises.length))}
-function isDayRecorded(day){return Boolean(day&&((day.exercises&&day.exercises.length)||day.restMarked||isRestCategory(day.category)))}
-function cleanEmptyRecords(raw){
-const out={};
-if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
-Object.keys(raw).forEach(d=>{
-const it=raw[d];if(!it||typeof it!=='object')return;
-const ex=Array.isArray(it.exercises)?it.exercises:[],rm=Boolean(it.restMarked)||isRestCategory(it.category);
-if(ex.length||rm)out[d]={category:it.category||(rm?'低強度/休息':'重量訓練'),exercises:ex,...(rm?{restMarked:true}:{})};
+window.addEventListener('beforeinstallprompt',e=>{
+e.preventDefault();deferredInstallPrompt=e;
+const topBtn=document.getElementById('topInstallBtn');
+const cardBtn=document.getElementById('cardInstallBtn');
+if(topBtn)topBtn.textContent='安裝 App';
+if(cardBtn)cardBtn.textContent='📲 一鍵安裝到手機';
 });
-return out;
+window.addEventListener('appinstalled',()=>{
+deferredInstallPrompt=null;
+const topBtn=document.getElementById('topInstallBtn');
+const cardBtn=document.getElementById('cardInstallBtn');
+if(topBtn)topBtn.textContent='已安裝 App';
+if(cardBtn)cardBtn.textContent='✓ 已安裝到手機';
+});
+async function installPWAApp(){
+if(deferredInstallPrompt){
+deferredInstallPrompt.prompt();
+const choice=await deferredInstallPrompt.userChoice;
+if(choice&&choice.outcome==='accepted')deferredInstallPrompt=null;
+return;
+}
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+if(isIOS)alert('請先移除舊捷徑，再點選 Safari 下方的「分享」圖示，選擇「加入主畫面」。');
+else alert('請點選瀏覽器右上角「⋮」選單，選擇「加到主畫面」或「安裝應用程式」（須在 HTTPS 網址開啟，例如 GitHub Pages）。');
+}
+function downloadAppIconPNG(size=512){
+const src=iconCache[size]||drawOrangeWhiteCatIcon(size);
+const a=document.createElement('a');
+a.href=src;
+a.download=src.startsWith('data:image/png')?`workout-cat-transparent-${size}.png`:`workout-cat-transparent-${size}.svg`;
+a.click();
+}
+function formatToday(){
+const now=new Date();
+return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+}
+function formatSlashDate(isoDate){
+const parts=String(isoDate||'').split('-');
+return parts.length===3?`${parts[0]}/${parts[1]}/${parts[2]}`:(isoDate||'');
+}
+function getWeekdayText(isoDate){
+const dt=new Date(isoDate+'T00:00:00');
+return Number.isNaN(dt.getTime())?'':`週${WK_NAMES[dt.getDay()]}`;
+}
+function escAttr(v){return String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function isDayRestOnlyOrRest(dayObj){
+if(!dayObj||typeof dayObj!=='object')return false;
+const hasExercises=Array.isArray(dayObj.exercises)&&dayObj.exercises.length>0;
+const isMarkedRest=Boolean(dayObj.restMarked)||isRestCategory(dayObj.category);
+return isMarkedRest&&!hasExercises;
+}
+function isDayRecorded(dayObj){
+if(!dayObj||typeof dayObj!=='object')return false;
+const hasExercises=Array.isArray(dayObj.exercises)&&dayObj.exercises.length>0;
+const isMarkedRest=Boolean(dayObj.restMarked)||isRestCategory(dayObj.category);
+return hasExercises||isMarkedRest;
+}
+function cleanEmptyRecords(rawObj){
+const cleaned={};
+if(!rawObj||typeof rawObj!=='object'||Array.isArray(rawObj))return cleaned;
+Object.keys(rawObj).forEach(d=>{
+const item=rawObj[d];
+if(!item||typeof item!=='object')return;
+const exercises=Array.isArray(item.exercises)?item.exercises:[];
+const restMarked=Boolean(item.restMarked)||isRestCategory(item.category);
+if(exercises.length>0||restMarked){
+cleaned[d]={category:item.category||(restMarked?'低強度/休息':'重量訓練'),exercises,...(restMarked?{restMarked:true}:{})};
+}
+});
+return cleaned;
+}
+function describeStorageKey(key){
+if(key===STORAGE_KEY)return '純本機主紀錄';
+const prefix=`${STORAGE_KEY}__sync_`;
+if(key.startsWith(prefix)){
+try{return `先前同步鍵：${decodeURIComponent(key.slice(prefix.length))}`}catch{return key}
+}
+return key;
 }
 function scanAllStorageCandidates(){
-const list=[];
+const candidates=[];
 try{
 for(let i=0;i<localStorage.length;i++){
 const k=localStorage.key(i);
-if(!k||!k.startsWith(STORAGE_KEY)||k===CUSTOM_POOL_KEY||k===HIDDEN_POOL_KEY)continue;
-try{const cleaned=cleanEmptyRecords(JSON.parse(localStorage.getItem(k)||'{}'));const c=Object.keys(cleaned).length;if(c)list.push({key:k,label:k===STORAGE_KEY?'純本機主紀錄':k,dayCount:c})}catch{}
+if(!k||(!k.startsWith(STORAGE_KEY)&&k!==STORAGE_KEY))continue;
+if(k===CUSTOM_POOL_KEY||k===HIDDEN_POOL_KEY)continue;
+try{
+const parsed=JSON.parse(localStorage.getItem(k)||'{}');
+const cleaned=cleanEmptyRecords(parsed);
+const dayCount=Object.keys(cleaned).length;
+if(dayCount>0)candidates.push({key:k,label:describeStorageKey(k),dayCount,data:cleaned});
+}catch{}
 }
 }catch{}
-return list;
+return candidates;
 }
 function renderStorageCandidates(){
-const box=document.getElementById('storageCandidatesList');if(!box)return;
+const box=document.getElementById('storageCandidatesList');
+if(!box)return;
 const list=scanAllStorageCandidates();
-box.innerHTML=list.length?list.map(x=>`<div class="recovery-item"><div><strong>${escAttr(x.label)}</strong> <span class="muted">（${x.dayCount} 天紀錄）</span>${x.key===STORAGE_KEY?'<span class="local-badge" style="margin-left:4px;">目前主紀錄</span>':''}</div>${x.key===STORAGE_KEY?'':`<button type="button" class="btn btn-primary rect-sm-btn" onclick="restoreCandidate('${escAttr(x.key)}')">一鍵復原</button>`}</div>`).join(''):'<div class="muted">目前未掃描到其他含紀錄的本機鍵值。</div>';
+if(!list.length){box.innerHTML='<div class="muted">目前未掃描到其他含紀錄的本機鍵值。</div>';return}
+box.innerHTML=list.map(item=>{
+const isMain=item.key===STORAGE_KEY;
+return `<div class="recovery-item"><div><strong>${escAttr(item.label)}</strong> <span class="muted">（${item.dayCount} 天紀錄）</span>${isMain?'<span class="local-badge" style="margin-left:4px;">目前主紀錄</span>':''}</div>${isMain?'':`<button type="button" class="btn btn-primary rect-sm-btn" onclick="restoreCandidate('${escAttr(item.key)}')">一鍵復原</button>`}</div>`;
+}).join('');
 }
-function restoreCandidate(k){
-try{const restored=cleanEmptyRecords(JSON.parse(localStorage.getItem(k)||'{}'));if(!Object.keys(restored).length)return alert('無可復原紀錄');db={...restored,...db};activeCategory=db[selectedDate]?.category||'重量訓練';saveDB();renderAll();alert('已復原並合併紀錄')}catch{alert('復原失敗')}
+function restoreCandidate(sourceKey){
+try{
+const raw=JSON.parse(localStorage.getItem(sourceKey)||'{}');
+const restored=cleanEmptyRecords(raw);
+if(!Object.keys(restored).length)return alert('該鍵值內無可復原的紀錄');
+db={...restored,...db};
+saveDB();
+activeCategory=db[selectedDate]?.category||'重量訓練';
+renderAll();
+alert(`已復原並合併 ${Object.keys(restored).length} 天的紀錄`);
+}catch{alert('復原失敗')}
 }
 function loadDB(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch{return{}}}
-let db=cleanEmptyRecords(loadDB()),selectedDate=formatToday(),activeCategory=db[selectedDate]?.category||'重量訓練';
+let db=cleanEmptyRecords(loadDB());
+let selectedDate=formatToday();
+let activeCategory=db[selectedDate]?.category||'重量訓練';
 let didDragStrip=false,didDragOverview=false;
-const draggedTrackSet=new WeakSet(),expandedOverviewDates=new Set();
+const draggedTrackSet=new WeakSet();
+const expandedOverviewDates=new Set();
 let editingItemKey='';
-function saveDB(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch{}renderJSONPreview();renderStorageCandidates()}
+function saveDB(){
+try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch{}
+renderJSONPreview();renderStorageCandidates();
+}
 function getMonthDates(ym){
-const [y,m]=String(ym||'').split('-').map(Number);
-const yy=y||new Date().getFullYear(),mm=m||(new Date().getMonth()+1);
-const days=new Date(yy,mm,0).getDate(),list=[];
-for(let d=1;d<=days;d++)list.push(`${yy}-${String(mm).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+const parts=String(ym||'').split('-');
+const y=Number(parts[0])||new Date().getFullYear();
+const m=Number(parts[1])||(new Date().getMonth()+1);
+const yStr=String(y),mStr=String(m).padStart(2,'0');
+const daysInMonth=new Date(y,m,0).getDate();
+const list=[];
+for(let d=1;d<=daysInMonth;d++)list.push(`${yStr}-${mStr}-${String(d).padStart(2,'0')}`);
 return list;
 }
 function renderMonthOptions(){
-const sel=document.getElementById('monthSelect');if(!sel)return;
-const today=formatToday(),months=new Set([today.slice(0,7),selectedDate.slice(0,7)]);
-const base=new Date(today+'T00:00:00');
-for(let o=-5;o<=1;o++){const dt=new Date(base.getFullYear(),base.getMonth()+o,1);months.add(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`)}
+const sel=document.getElementById('monthSelect');
+if(!sel)return;
+const todayStr=formatToday(),currentYM=todayStr.slice(0,7),selectedYM=selectedDate.slice(0,7);
+const months=new Set([currentYM,selectedYM]);
+const baseDate=new Date(todayStr+'T00:00:00');
+for(let offset=-5;offset<=1;offset++){
+const dt=new Date(baseDate.getFullYear(),baseDate.getMonth()+offset,1);
+months.add(`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`);
+}
 Object.keys(db).forEach(d=>{if(isDayRecorded(db[d])&&d.length>=7)months.add(d.slice(0,7))});
 const sorted=[...months].sort();
 sel.innerHTML=sorted.map(ym=>`<option value="${ym}">${ym}</option>`).join('');
-sel.value=selectedDate.slice(0,7);
+sel.value=selectedYM;
 }
-function onMonthChange(ym){if(!ym)return;const today=formatToday();selectedDate=ym===today.slice(0,7)?today:`${ym}-01`;activeCategory=db[selectedDate]?.category||'重量訓練';renderAll()}
-function scrollActiveDateIntoView(){const strip=document.getElementById('dateStrip'),chip=strip?.querySelector('.date-chip.active');if(chip)strip.scrollLeft=Math.max(0,chip.offsetLeft-strip.clientWidth/2+chip.offsetWidth/2)}
+function onMonthChange(ym){
+if(!ym)return;
+const todayStr=formatToday();
+selectedDate=ym===todayStr.slice(0,7)?todayStr:`${ym}-01`;
+activeCategory=db[selectedDate]?.category||'重量訓練';
+renderAll();
+}
+function scrollActiveDateIntoView(){
+const strip=document.getElementById('dateStrip');
+if(!strip)return;
+const activeChip=strip.querySelector('.date-chip.active');
+if(activeChip){
+const left=activeChip.offsetLeft-(strip.clientWidth/2)+(activeChip.offsetWidth/2);
+strip.scrollLeft=Math.max(0,left);
+}
+}
 function renderDateStrip(){
-const strip=document.getElementById('dateStrip');if(!strip)return;
-const today=formatToday(),dates=getMonthDates(selectedDate.slice(0,7));
-strip.innerHTML=`<div class="date-spacer"></div>${dates.map(d=>{
-const day=db[d],hasLog=isDayRecorded(day),isRest=isDayRestOnlyOrRest(day);
-const cls=['date-chip',hasLog?'has-log':'',isRest?'rest-day':'',d===selectedDate?'active':''].filter(Boolean).join(' ');
-return `<div class="${cls}" onclick="handleChipClick('${d}')"><div class="wk">${d===today?'今日':getWeekdayText(d)}</div><div class="dy">${d.slice(5)}</div><div class="dot" style="opacity:${hasLog?1:0.15}"></div></div>`;
-}).join('')}<div class="date-spacer"></div>`;
-document.getElementById('activeDateText').textContent=`${formatSlashDate(selectedDate).slice(5)} (${getWeekdayText(selectedDate)})`;
-renderMonthOptions();setTimeout(scrollActiveDateIntoView,0);
+const strip=document.getElementById('dateStrip');
+if(!strip)return;
+const ym=selectedDate.slice(0,7),dates=getMonthDates(ym),todayStr=formatToday();
+const chipsHtml=dates.map(d=>{
+const dayObj=db[d];
+const hasLog=isDayRecorded(dayObj);
+const isRestOnly=isDayRestOnlyOrRest(dayObj);
+const isToday=d===todayStr;
+const classes=['date-chip'];
+if(hasLog)classes.push('has-log');
+if(isRestOnly)classes.push('rest-day');
+if(d===selectedDate)classes.push('active');
+return `<div class="${classes.join(' ')}" onclick="handleChipClick('${d}')"><div class="wk">${isToday?'今日':getWeekdayText(d)}</div><div class="dy">${d.slice(5)}</div><div class="dot" style="opacity:${hasLog?1:0.15}"></div></div>`;
+}).join('');
+strip.innerHTML=`<div class="date-spacer"></div>${chipsHtml}<div class="date-spacer"></div>`;
+const activeDateEl=document.getElementById('activeDateText');
+if(activeDateEl)activeDateEl.textContent=`${formatSlashDate(selectedDate).slice(5)} (${getWeekdayText(selectedDate)})`;
+renderMonthOptions();
+setTimeout(scrollActiveDateIntoView,0);
 }
 function handleChipClick(d){if(didDragStrip){didDragStrip=false;return}selectDate(d)}
 function bindCatLabelDrags(){
-document.querySelectorAll('#catGrid .cat-label-track').forEach(track=>{
-if(track.dataset.dragBound)return;track.dataset.dragBound='1';
-let down=false,sx=0,sl=0;
-track.addEventListener('mousedown',e=>{if(track.scrollWidth<=track.clientWidth+1)return;down=true;draggedTrackSet.delete(track);track.classList.add('dragging');sx=e.pageX-track.offsetLeft;sl=track.scrollLeft});
-window.addEventListener('mouseup',()=>{if(!down)return;down=false;track.classList.remove('dragging');setTimeout(()=>draggedTrackSet.delete(track),0)});
-track.addEventListener('mousemove',e=>{if(!down)return;const w=(e.pageX-track.offsetLeft-sx)*1.2;if(Math.abs(w)>3)draggedTrackSet.add(track);track.scrollLeft=sl-w});
+const tracks=[...document.querySelectorAll('#catGrid .cat-label-track')];
+tracks.forEach(track=>{
+if(track.dataset.dragBound)return;
+track.dataset.dragBound='1';
+let isDown=false,startX=0,startScrollLeft=0;
+track.addEventListener('mousedown',e=>{
+if(track.scrollWidth<=track.clientWidth+1)return;
+isDown=true;draggedTrackSet.delete(track);track.classList.add('dragging');
+startX=e.pageX-track.offsetLeft;startScrollLeft=track.scrollLeft;
+});
+window.addEventListener('mouseup',()=>{
+if(!isDown)return;isDown=false;track.classList.remove('dragging');
+setTimeout(()=>draggedTrackSet.delete(track),0);
+});
+track.addEventListener('mousemove',e=>{
+if(!isDown)return;
+const x=e.pageX-track.offsetLeft,walk=(x-startX)*1.2;
+if(Math.abs(walk)>3)draggedTrackSet.add(track);
+track.scrollLeft=startScrollLeft-walk;
+});
+track.addEventListener('touchstart',e=>{
+if(track.scrollWidth<=track.clientWidth+1||!e.touches.length)return;
+isDown=true;draggedTrackSet.delete(track);
+startX=e.touches[0].pageX;startScrollLeft=track.scrollLeft;
+},{passive:true});
+track.addEventListener('touchmove',e=>{
+if(!isDown||!e.touches.length)return;
+const walk=(e.touches[0].pageX-startX)*1.15;
+if(Math.abs(walk)>3)draggedTrackSet.add(track);
+track.scrollLeft=startScrollLeft-walk;
+},{passive:true});
+track.addEventListener('touchend',()=>{
+isDown=false;
+setTimeout(()=>draggedTrackSet.delete(track),0);
+});
 });
 }
-function handleCatBtnClick(btn,cat){const t=btn?.querySelector('.cat-label-track');if(t&&draggedTrackSet.has(t)){draggedTrackSet.delete(t);return}setCategory(cat)}
+function handleCatBtnClick(btn,cat){
+const track=btn?btn.querySelector('.cat-label-track'):null;
+if(track&&draggedTrackSet.has(track)){draggedTrackSet.delete(track);return}
+setCategory(cat);
+}
 (function enableStripDrag(){
-const s=document.getElementById('dateStrip');if(!s)return;
-let down=false,sx=0,sl=0;
-s.addEventListener('mousedown',e=>{down=true;didDragStrip=false;s.classList.add('dragging');sx=e.pageX-s.offsetLeft;sl=s.scrollLeft});
-window.addEventListener('mouseup',()=>{if(!down)return;down=false;s.classList.remove('dragging');setTimeout(()=>{didDragStrip=false},0)});
-s.addEventListener('mousemove',e=>{if(!down)return;e.preventDefault();const w=(e.pageX-s.offsetLeft-sx)*1.2;if(Math.abs(w)>4)didDragStrip=true;s.scrollLeft=sl-w});
+const strip=document.getElementById('dateStrip');
+if(!strip)return;
+let isDown=false,startX=0,startScrollLeft=0;
+strip.addEventListener('mousedown',e=>{isDown=true;didDragStrip=false;strip.classList.add('dragging');startX=e.pageX-strip.offsetLeft;startScrollLeft=strip.scrollLeft});
+window.addEventListener('mouseup',()=>{if(!isDown)return;isDown=false;strip.classList.remove('dragging');setTimeout(()=>{didDragStrip=false},0)});
+strip.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();const x=e.pageX-strip.offsetLeft,walk=(x-startX)*1.2;if(Math.abs(walk)>4)didDragStrip=true;strip.scrollLeft=startScrollLeft-walk});
 })();
 (function enableOverviewDrag(){
-const w=document.getElementById('overviewScrollWrap');if(!w)return;
-let down=false,sx=0,sy=0,sl=0,sTop=0;
-w.addEventListener('mousedown',e=>{if(e.target.closest('button,select,.overview-row.expanded'))return;down=true;didDragOverview=false;w.classList.add('dragging');sx=e.pageX-w.offsetLeft;sy=e.pageY;sl=w.scrollLeft;sTop=window.scrollY});
-window.addEventListener('mouseup',()=>{if(!down)return;down=false;w.classList.remove('dragging');setTimeout(()=>{didDragOverview=false},0)});
-w.addEventListener('mousemove',e=>{if(!down)return;const dx=(e.pageX-w.offsetLeft-sx)*1.25,dy=e.pageY-sy;if(Math.abs(dx)>3||Math.abs(dy)>6){didDragOverview=true;w.scrollLeft=sl-dx;window.scrollTo(0,sTop-dy)}});
+const wrap=document.getElementById('overviewScrollWrap');
+if(!wrap)return;
+let isDown=false,startX=0,startY=0,startScrollLeft=0,startScrollY=0;
+wrap.addEventListener('mousedown',e=>{if(e.target.closest('button')||e.target.closest('select')||e.target.closest('.overview-row.expanded'))return;isDown=true;didDragOverview=false;wrap.classList.add('dragging');startX=e.pageX-wrap.offsetLeft;startY=e.pageY;startScrollLeft=wrap.scrollLeft;startScrollY=window.scrollY});
+window.addEventListener('mouseup',()=>{if(!isDown)return;isDown=false;wrap.classList.remove('dragging');setTimeout(()=>{didDragOverview=false},0)});
+wrap.addEventListener('mousemove',e=>{if(!isDown)return;const x=e.pageX-wrap.offsetLeft,dx=(x-startX)*1.25,dy=e.pageY-startY;if(Math.abs(dx)>3||Math.abs(dy)>6){didDragOverview=true;wrap.scrollLeft=startScrollLeft-dx;window.scrollTo(0,startScrollY-dy)}});
 })();
 function selectDate(d){selectedDate=d;activeCategory=db[d]?.category||'重量訓練';renderAll()}
 function renderCategories(){
-const cur=db[selectedDate]?.category||activeCategory,grid=document.getElementById('catGrid');if(!grid)return;
+const currentCat=db[selectedDate]?.category||activeCategory;
+const grid=document.getElementById('catGrid');
+if(!grid)return;
 grid.innerHTML=CATEGORIES.map(cat=>{
-const isRest=isRestCategory(cat),act=cur===cat?(isRest?'active rest-cat':'active'):'';
-return `<button type="button" class="cat-btn ${isRest?'rest-cat':''} ${act}" onclick="handleCatBtnClick(this,'${cat}')"><span class="cat-label-track">${cat}</span></button>`;
+const isRestCat=isRestCategory(cat);
+const activeClass=currentCat===cat?(isRestCat?'active rest-cat':'active'):'';
+return `<button type="button" class="cat-btn ${isRestCat?'rest-cat':''} ${activeClass}" onclick="handleCatBtnClick(this,'${cat}')"><span class="cat-label-track">${cat}</span></button>`;
 }).join('');
 bindCatLabelDrags();
-const isRest=isRestCategory(cur),restCard=document.getElementById('restCard');
+const isRest=isRestCategory(currentCat);
+const restCard=document.getElementById('restCard');
 if(restCard)restCard.classList.toggle('hidden',!isRest);
 if(isRest){
-const marked=Boolean(db[selectedDate]?.restMarked)||isRestCategory(db[selectedDate]?.category);
-document.getElementById('markRestBtn').textContent=marked?'取消':'記錄';
-document.getElementById('restCardDesc').textContent=marked?'已列入休息日紀錄，可點右側圓形按鈕取消。':'點擊右側圓形按鈕記錄為休息日。';
+const dayObj=db[selectedDate];
+const alreadyMarked=Boolean(dayObj?.restMarked)||isRestCategory(dayObj?.category);
+document.getElementById('markRestBtn').textContent=alreadyMarked?'取消':'記錄';
+document.getElementById('restCardDesc').textContent=alreadyMarked?'已列入休息日紀錄，可點右側圓形按鈕取消。':'點擊右側圓形按鈕記錄為休息日。';
 }
-const pills=getCategoryExercises(cur);
+document.getElementById('strengthCard').classList.toggle('hidden',false);
+const pills=getCategoryExercises(currentCat);
 document.getElementById('quickExercises').innerHTML=pills.length?pills.map(ex=>`<button class="pill" onclick="pickExercise('${escAttr(ex)}')">${ex}</button>`).join(''):'<span class="muted">此分類無快選動作</span>';
 }
 function setCategory(cat){
 activeCategory=cat;
-if(db[selectedDate]&&isDayRecorded(db[selectedDate])){db[selectedDate].category=cat;if(isRestCategory(cat))db[selectedDate].restMarked=true;saveDB();renderOverview();renderDateStrip()}
+if(db[selectedDate]&&isDayRecorded(db[selectedDate])){
+db[selectedDate].category=cat;
+if(isRestCategory(cat))db[selectedDate].restMarked=true;
+saveDB();renderOverview();renderDateStrip();
+}
 renderCategories();renderDayEntries();
 }
-function updateOverviewDateCategory(d,cat){
-if(!db[d]||!cat)return;
-db[d].category=cat;if(isRestCategory(cat))db[d].restMarked=true;else delete db[d].restMarked;
-if(d===selectedDate)activeCategory=cat;
+function updateOverviewDateCategory(d,newCat){
+if(!db[d]||!newCat)return;
+db[d].category=newCat;
+if(isRestCategory(newCat)){db[d].restMarked=true}else{delete db[d].restMarked}
+if(d===selectedDate)activeCategory=newCat;
 saveDB();renderDateStrip();renderOverview();renderDayEntries();
 }
 function toggleRestDay(){
-const day=db[selectedDate],marked=Boolean(day?.restMarked)||isRestCategory(day?.category);
-if(marked){
+const day=db[selectedDate];
+const alreadyMarked=Boolean(day?.restMarked)||isRestCategory(day?.category);
+if(alreadyMarked){
+if(day){
 delete day.restMarked;
-if(day.exercises?.length){if(isRestCategory(day.category))day.category='重量訓練';activeCategory=day.category}
-else{delete db[selectedDate];activeCategory='重量訓練'}
+const hasEx=Array.isArray(day.exercises)&&day.exercises.length>0;
+if(hasEx){
+if(isRestCategory(day.category))day.category='重量訓練';
+activeCategory=day.category;
+}else{
+delete db[selectedDate];
+activeCategory='重量訓練';
+}
+}
 saveDB();renderAll();return;
 }
-db[selectedDate]=db[selectedDate]||{category:'低強度/休息',exercises:[]};
-db[selectedDate].category='低強度/休息';db[selectedDate].restMarked=true;
+if(!db[selectedDate])db[selectedDate]={category:'低強度/休息',exercises:[],restMarked:true};
+else{db[selectedDate].category='低強度/休息';db[selectedDate].restMarked=true}
 saveDB();renderAll();
 }
-function pickExercise(name){document.getElementById('exNameInput').value=name;const sel=document.getElementById('chartExerciseSelect');if(sel&&[...sel.options].some(o=>o.value===name)){sel.value=name;renderProgressChart()}}
-function resetSetsUI(count=3){const c=document.getElementById('setsContainer');if(!c)return;c.innerHTML='';for(let i=1;i<=count;i++)addSetRow(i)}
-function refreshSetLabels(){const rows=[...document.querySelectorAll('#setsContainer .row-3')];rows.forEach((r,i)=>{r.querySelector('.set-idx-label').textContent=`第 ${i+1} 組`;r.querySelector('.del-set-btn').style.visibility=rows.length>1?'visible':'hidden'})}
-function addSetRow(forcedNum=null){
-const c=document.getElementById('setsContainer');if(!c)return;
-const div=document.createElement('div');div.className='row-3';
-div.innerHTML=`<span class="muted set-idx-label">第 ${forcedNum||(c.children.length+1)} 組</span><input type="text" inputmode="decimal" class="set-reps" placeholder="次數"/><input type="text" inputmode="decimal" class="set-wt" placeholder="重量kg"/><button type="button" class="del-set-btn" onclick="removeSpecificSetRow(this)">✕</button>`;
-c.appendChild(div);refreshSetLabels();
+function pickExercise(name){
+document.getElementById('exNameInput').value=name;
+const sel=document.getElementById('chartExerciseSelect');
+if(sel&&[...sel.options].some(o=>o.value===name)){sel.value=name;renderProgressChart()}
 }
-function removeSpecificSetRow(btn){const c=document.getElementById('setsContainer');if(!c||c.children.length<=1)return;btn.closest('.row-3').remove();refreshSetLabels()}
+function resetSetsUI(count=3){
+const container=document.getElementById('setsContainer');
+if(!container)return;
+container.innerHTML='';
+for(let i=1;i<=count;i++)addSetRow(i);
+}
+function refreshSetLabels(){
+const rows=[...document.querySelectorAll('#setsContainer .row-3')];
+rows.forEach((r,i)=>{
+r.querySelector('.set-idx-label').textContent=`第 ${i+1} 組`;
+const delBtn=r.querySelector('.del-set-btn');
+if(delBtn)delBtn.style.visibility=rows.length>1?'visible':'hidden';
+});
+}
+function addSetRow(forcedNum=null){
+const container=document.getElementById('setsContainer');
+if(!container)return;
+const idx=forcedNum||(container.children.length+1);
+const div=document.createElement('div');
+div.className='row-3';
+div.innerHTML=`<span class="muted set-idx-label">第 ${idx} 組</span><input type="text" inputmode="decimal" class="set-reps" placeholder="次數"/><input type="text" inputmode="decimal" class="set-wt" placeholder="重量kg"/><button type="button" class="del-set-btn" title="刪除此組" onclick="removeSpecificSetRow(this)">✕</button>`;
+container.appendChild(div);
+refreshSetLabels();
+}
+function removeSpecificSetRow(btn){
+const container=document.getElementById('setsContainer');
+if(!container||container.children.length<=1)return;
+btn.closest('.row-3').remove();
+refreshSetLabels();
+}
 function saveStrengthEntry(){
-const name=document.getElementById('exNameInput').value.trim();if(!name)return alert('請輸入動作名稱');
-const sets=[...document.querySelectorAll('#setsContainer .row-3')].map((r,i)=>({set:i+1,reps:r.querySelector('.set-reps').value.trim(),weight:r.querySelector('.set-wt').value.trim()})).filter(s=>s.reps||s.weight);
+const name=document.getElementById('exNameInput').value.trim();
+if(!name)return alert('請輸入動作名稱');
+const rows=[...document.querySelectorAll('#setsContainer .row-3')];
+const sets=rows.map((r,i)=>({
+set:i+1,
+reps:r.querySelector('.set-reps').value.trim(),
+weight:r.querySelector('.set-wt').value.trim()
+})).filter(s=>s.reps||s.weight);
 if(!db[selectedDate])db[selectedDate]={category:activeCategory,exercises:[]};
-db[selectedDate].category=activeCategory;if(isRestCategory(activeCategory))db[selectedDate].restMarked=true;
+db[selectedDate].category=activeCategory;
+if(isRestCategory(activeCategory))db[selectedDate].restMarked=true;
 db[selectedDate].exercises.push({name,sets});
-saveDB();document.getElementById('exNameInput').value='';resetSetsUI(3);renderDayEntries();renderDateStrip();renderOverview();renderChartExerciseOptions(name);
+saveDB();
+document.getElementById('exNameInput').value='';
+resetSetsUI(3);
+renderDayEntries();renderDateStrip();renderOverview();renderChartExerciseOptions(name);
 }
 function renderDayEntries(){
-const day=db[selectedDate],cur=day?.category||activeCategory,box=document.getElementById('dayEntriesList');if(!box)return;
-const exList=day?.exercises||[];
-document.getElementById('daySummaryBadge').textContent=`${cur} · ${exList.length} 項`;
-let html=exList.map((ex,idx)=>`<div class="ex-item"><div class="ex-top"><span class="ex-name">${ex.name}</span><button type="button" class="btn btn-ghost btn-sm" onclick="deleteExercise(${idx})">移除</button></div>${(ex.sets||[]).map(s=>`<div class="set-line"><span>第 ${s.set} 組</span><span>次數：<strong>${s.reps||'-'}</strong> ｜ 重量：<strong>${s.weight||'-'}</strong></span></div>`).join('')||'<div class="muted">無組數明細</div>'}</div>`).join('');
-if(!exList.length&&(day?.restMarked||isRestCategory(cur)))html+=`<div class="ex-item"><div class="muted">今日已記錄為低強度/休息日</div></div>`;
-box.innerHTML=html||'<div class="muted">尚無紀錄</div>';
+const day=db[selectedDate],currentCat=day?.category||activeCategory,box=document.getElementById('dayEntriesList');
+if(!box)return;
+const exList=Array.isArray(day?.exercises)?day.exercises:[];
+document.getElementById('daySummaryBadge').textContent=`${currentCat} · ${exList.length} 項`;
+let html=exList.map((ex,idx)=>{
+const setsHtml=(ex.sets||[]).map(s=>`<div class="set-line"><span>第 ${s.set} 組</span><span>次數：<strong>${s.reps||'-'}</strong> ｜ 重量：<strong>${s.weight||'-'}</strong></span></div>`).join('');
+return `<div class="ex-item"><div class="ex-top"><span class="ex-name">${ex.name}</span><button type="button" class="btn btn-ghost btn-sm" onclick="deleteExercise(${idx})">移除</button></div>${setsHtml||'<div class="muted">無組數明細</div>'}</div>`;
+}).join('');
+if(!exList.length&&(Boolean(day?.restMarked)||isRestCategory(currentCat)))html+=`<div class="ex-item"><div class="muted">今日已記錄為低強度/休息日</div></div>`;
+box.innerHTML=html||'<div class="muted">尚無紀錄（加入動作或記錄休息日後才會記錄此日期）</div>';
 }
-function deleteExercise(idx){const day=db[selectedDate];if(!day)return;day.exercises.splice(idx,1);if(!isDayRecorded(day))delete db[selectedDate];saveDB();renderAll()}
-function toggleOverviewDate(d){if(didDragOverview){didDragOverview=false;return}if(expandedOverviewDates.has(d)){expandedOverviewDates.delete(d);if(editingItemKey.startsWith(d+'|'))editingItemKey=''}else expandedOverviewDates.add(d);renderOverview()}
-function startItemEdit(d,i){editingItemKey=`${d}|${i}`;renderOverview()}
+function deleteExercise(idx){
+const day=db[selectedDate];
+if(!day)return;
+day.exercises.splice(idx,1);
+if(!isDayRecorded(day))delete db[selectedDate];
+saveDB();renderAll();
+}
+function toggleOverviewDate(d){
+if(didDragOverview){didDragOverview=false;return}
+if(expandedOverviewDates.has(d)){expandedOverviewDates.delete(d);if(editingItemKey.startsWith(d+'|'))editingItemKey=''}
+else expandedOverviewDates.add(d);
+renderOverview();
+}
+function startItemEdit(d,exIdx){editingItemKey=`${d}|${exIdx}`;renderOverview()}
 function cancelItemEdit(){editingItemKey='';renderOverview()}
-function deleteOverviewDate(d,e){if(e)e.stopPropagation();if(didDragOverview||!confirm(`確定要刪除 ${formatSlashDate(d)} 的紀錄嗎？`))return;delete db[d];expandedOverviewDates.delete(d);if(editingItemKey.startsWith(d+'|'))editingItemKey='';saveDB();renderAll()}
-function addItemSetDraft(d,i){const ex=db[d]?.exercises?.[i];if(!ex)return;ex.sets=ex.sets||[];ex.sets.push({set:ex.sets.length+1,reps:'',weight:''});saveDB();renderOverview()}
-function removeItemSetDraft(d,i,s){const ex=db[d]?.exercises?.[i];if(!ex?.sets)return;ex.sets.splice(s,1);ex.sets.forEach((x,idx)=>x.set=idx+1);saveDB();renderOverview()}
-function removeItemEdit(d,i){const day=db[d];if(!day?.exercises)return;day.exercises.splice(i,1);editingItemKey='';if(!isDayRecorded(day)){delete db[d];expandedOverviewDates.delete(d)}saveDB();renderAll()}
-function saveItemEdit(d,i){
-const card=document.querySelector(`.overview-sub-ex[data-item-key="${d}|${i}"]`),day=db[d];
-if(!card||!day?.exercises?.[i])return;
-const nameVal=card.querySelector('.ov-ex-name')?.value.trim();if(!nameVal)return alert('請輸入動作名稱');
-const targetDate=/^\d{4}-\d{2}-\d{2}$/.test(card.querySelector('.ov-ex-date')?.value||'')?card.querySelector('.ov-ex-date').value:d;
-const sets=[...card.querySelectorAll('.ov-set-row')].map((r,idx)=>({set:idx+1,reps:r.querySelector('.ov-set-reps').value.trim(),weight:r.querySelector('.ov-set-wt').value.trim()})).filter(s=>s.reps||s.weight);
-const updated={name:nameVal,sets};
-day.exercises.splice(i,1);if(!isDayRecorded(day)){delete db[d];expandedOverviewDates.delete(d)}
-if(targetDate===d){db[d]=db[d]||{category:day.category||'重量訓練',exercises:[]};db[d].exercises.splice(i,0,updated)}
-else{db[targetDate]=db[targetDate]||{category:isRestCategory(day.category)?'重量訓練':(day.category||'重量訓練'),exercises:[]};db[targetDate].exercises.push(updated);expandedOverviewDates.add(targetDate);selectedDate=targetDate;activeCategory=db[targetDate].category}
-editingItemKey='';saveDB();renderAll();
+function deleteOverviewDate(d,event){
+if(event)event.stopPropagation();
+if(didDragOverview)return;
+if(!confirm(`確定要刪除 ${formatSlashDate(d)}（${getWeekdayText(d)}）的紀錄嗎？`))return;
+delete db[d];expandedOverviewDates.delete(d);if(editingItemKey.startsWith(d+'|'))editingItemKey='';
+saveDB();renderAll();
+}
+function addItemSetDraft(d,exIdx){
+const ex=db[d]?.exercises?.[exIdx];
+if(!ex)return;
+if(!Array.isArray(ex.sets))ex.sets=[];
+ex.sets.push({set:ex.sets.length+1,reps:'',weight:''});
+saveDB();renderOverview();
+}
+function removeItemSetDraft(d,exIdx,setIdx){
+const ex=db[d]?.exercises?.[exIdx];
+if(!ex||!Array.isArray(ex.sets))return;
+ex.sets.splice(setIdx,1);
+ex.sets.forEach((s,i)=>s.set=i+1);
+saveDB();renderOverview();
+}
+function removeItemEdit(d,exIdx){
+const day=db[d];
+if(!day||!Array.isArray(day.exercises))return;
+day.exercises.splice(exIdx,1);
+editingItemKey='';
+if(!isDayRecorded(day)){delete db[d];expandedOverviewDates.delete(d)}
+saveDB();renderAll();
+}
+function saveItemEdit(d,exIdx){
+const card=document.querySelector(`.overview-sub-ex[data-item-key="${d}|${exIdx}"]`);
+const day=db[d];
+if(!card||!day||!Array.isArray(day.exercises)||!day.exercises[exIdx])return;
+const nameVal=card.querySelector('.ov-ex-name')?.value.trim();
+if(!nameVal)return alert('請輸入動作名稱');
+const newDateVal=(card.querySelector('.ov-ex-date')?.value||'').trim();
+const targetDate=/^\d{4}-\d{2}-\d{2}$/.test(newDateVal)?newDateVal:d;
+const setRows=[...card.querySelectorAll('.ov-set-row')];
+const sets=setRows.map((r,i)=>({
+set:i+1,
+reps:r.querySelector('.ov-set-reps')?.value.trim()||'',
+weight:r.querySelector('.ov-set-wt')?.value.trim()||''
+})).filter(s=>s.reps||s.weight);
+const updatedEx={name:nameVal,sets};
+day.exercises.splice(exIdx,1);
+if(!isDayRecorded(day)){delete db[d];expandedOverviewDates.delete(d)}
+if(targetDate===d){
+if(!db[d])db[d]={category:day.category||'重量訓練',exercises:[]};
+db[d].exercises.splice(exIdx,0,updatedEx);
+}else{
+if(!db[targetDate]){
+const defaultCat=isRestCategory(day.category)?'重量訓練':(day.category||'重量訓練');
+db[targetDate]={category:defaultCat,exercises:[]};
+}
+if(!Array.isArray(db[targetDate].exercises))db[targetDate].exercises=[];
+db[targetDate].exercises.push(updatedEx);
+expandedOverviewDates.add(targetDate);
+selectedDate=targetDate;
+activeCategory=db[targetDate].category||'重量訓練';
+}
+editingItemKey='';
+saveDB();renderAll();
 }
 function renderOverview(){
-const box=document.getElementById('overviewList');if(!box)return;
+const box=document.getElementById('overviewList');
+if(!box)return;
 const dates=Object.keys(db).filter(d=>isDayRecorded(db[d])).sort().reverse();
 box.innerHTML=dates.length?dates.map(d=>{
-const day=db[d],exList=day.exercises||[],hasRest=Boolean(day.restMarked)||isRestCategory(day.category),curCat=day.category||(hasRest?'低強度/休息':'重量訓練'),exp=expandedOverviewDates.has(d);
-const summary=exList.length?`${hasRest?'休息日 · ':''}${exList.length} 項：${exList.map(e=>e.name).join('、')}`:(hasRest?'休息日（無訓練動作）':'無項目');
-let expHtml='';
-if(exp){
-const opts=CATEGORIES.map(c=>`<option value="${escAttr(c)}" ${c===curCat?'selected':''}>${c}</option>`).join('');
-const items=exList.length?exList.map((ex,i)=>{
-const key=`${d}|${i}`;
+const day=db[d],exList=Array.isArray(day.exercises)?day.exercises:[];
+const hasRest=Boolean(day.restMarked)||isRestCategory(day.category);
+const curDayCat=day.category||(hasRest?'低強度/休息':'重量訓練');
+const isExpanded=expandedOverviewDates.has(d);
+const exSummary=exList.length?`${exList.length} 項：${exList.map(e=>e.name).join('、')}`:'';
+const summaryText=exList.length?(hasRest?`休息日 · ${exSummary}`:exSummary):(hasRest?'休息日（無訓練動作）':'無項目');
+const badgeHtml=hasRest?`<span class="rest-badge">休息日</span>`:`<span class="local-badge">${curDayCat}</span>`;
+let expandedHtml='';
+if(isExpanded){
+const catSelectOptions=CATEGORIES.map(c=>`<option value="${escAttr(c)}" ${c===curDayCat?'selected':''}>${c}</option>`).join('');
+const catBarHtml=`<div class="ov-cat-bar"><label>訓練分類</label><select onchange="updateOverviewDateCategory('${d}',this.value)">${catSelectOptions}</select></div>`;
+const restNoteHtml=hasRest?`<div class="muted" style="margin-bottom:4px;color:var(--orange);">狀態：低強度 / 休息日</div>`:'';
+const itemsHtml=exList.length?exList.map((ex,exIdx)=>{
+const key=`${d}|${exIdx}`;
 if(editingItemKey===key){
-const sets=(ex.sets?.length)?ex.sets:[{set:1,reps:'',weight:''}];
-return `<div class="overview-sub-ex" data-item-key="${key}"><div class="ov-ex-head"><input type="text" class="ov-ex-name" value="${escAttr(ex.name)}"/><button type="button" class="btn btn-ghost rect-sm-btn" onclick="addItemSetDraft('${d}',${i})">＋組</button></div><div class="ov-date-row"><label>日期</label><input type="date" class="ov-ex-date" value="${escAttr(d)}"/></div>${sets.map((s,si)=>`<div class="ov-set-row"><span class="muted">第${si+1}組</span><input type="text" inputmode="decimal" class="ov-set-reps" value="${escAttr(s.reps)}" placeholder="次數"/><input type="text" inputmode="decimal" class="ov-set-wt" value="${escAttr(s.weight)}" placeholder="重量kg"/><button type="button" class="del-set-btn" onclick="removeItemSetDraft('${d}',${i},${si})">✕</button></div>`).join('')}<div class="ov-ex-actions"><button type="button" class="btn btn-ghost rect-sm-btn" style="color:var(--danger);" onclick="removeItemEdit('${d}',${i})">移除</button><button type="button" class="btn btn-ghost rect-sm-btn" onclick="cancelItemEdit()">取消</button><button type="button" class="btn btn-primary rect-sm-btn" onclick="saveItemEdit('${d}',${i})">儲存</button></div></div>`;
+const sets=(ex.sets&&ex.sets.length)?ex.sets:[{set:1,reps:'',weight:''}];
+const setRowsHtml=sets.map((s,sIdx)=>`<div class="ov-set-row"><span class="muted">第${sIdx+1}組</span><input type="text" inputmode="decimal" class="ov-set-reps" value="${escAttr(s.reps)}" placeholder="次數"/><input type="text" inputmode="decimal" class="ov-set-wt" value="${escAttr(s.weight)}" placeholder="重量kg"/><button type="button" class="del-set-btn" onclick="removeItemSetDraft('${d}',${exIdx},${sIdx})">✕</button></div>`).join('');
+return `<div class="overview-sub-ex" data-item-key="${key}"><div class="ov-ex-head"><input type="text" class="ov-ex-name" value="${escAttr(ex.name)}" placeholder="動作名稱"/><button type="button" class="btn btn-ghost rect-sm-btn" onclick="addItemSetDraft('${d}',${exIdx})">＋組</button></div><div class="ov-date-row"><label>日期</label><input type="date" class="ov-ex-date" value="${escAttr(d)}"/></div>${setRowsHtml}<div class="ov-ex-actions"><button type="button" class="btn btn-ghost rect-sm-btn" style="color:var(--danger);" onclick="removeItemEdit('${d}',${exIdx})">移除</button><button type="button" class="btn btn-ghost rect-sm-btn" onclick="cancelItemEdit()">取消</button><button type="button" class="btn btn-primary rect-sm-btn" onclick="saveItemEdit('${d}',${exIdx})">儲存</button></div></div>`;
 }
-return `<div class="overview-sub-ex" data-item-key="${key}"><div class="overview-sub-top"><span class="overview-sub-title">${ex.name}</span><button type="button" class="btn btn-ghost rect-sm-btn" onclick="startItemEdit('${d}',${i})">修改</button></div>${(ex.sets||[]).map(s=>`<div class="set-line"><span>第 ${s.set} 組</span><span>次數：<strong>${s.reps||'-'}</strong> ｜ 重量：<strong>${s.weight||'-'}</strong></span></div>`).join('')||'<div class="muted">無組數明細</div>'}</div>`;
-}).join(''):'<div class="muted">無訓練項目</div>';
-expHtml=`<div class="overview-expanded-list" onclick="event.stopPropagation()"><div class="ov-cat-bar"><label>訓練分類</label><select onchange="updateOverviewDateCategory('${d}',this.value)">${opts}</select></div>${items}</div>`;
+const setsHtml=(ex.sets||[]).map(s=>`<div class="set-line"><span>第 ${s.set} 組</span><span>次數：<strong>${s.reps||'-'}</strong> ｜ 重量：<strong>${s.weight||'-'}</strong></span></div>`).join('');
+return `<div class="overview-sub-ex" data-item-key="${key}"><div class="overview-sub-top"><span class="overview-sub-title">${ex.name}</span><button type="button" class="btn btn-ghost rect-sm-btn" onclick="startItemEdit('${d}',${exIdx})">修改</button></div>${setsHtml||'<div class="muted">無組數明細</div>'}</div>`;
+}).join(''):(restNoteHtml||'<div class="muted">無訓練項目</div>');
+expandedHtml=`<div class="overview-expanded-list" onclick="event.stopPropagation()">${catBarHtml}${exList.length?restNoteHtml:''}${itemsHtml}</div>`;
 }
-return `<div class="overview-row ${exp?'expanded':''}"><div class="overview-row-head" onclick="toggleOverviewDate('${d}')"><div class="overview-row-main"><span class="overview-row-caret">${exp?'▼':'▶'}</span><span class="overview-date-label">${formatSlashDate(d)}</span><span class="overview-wk-label">${getWeekdayText(d)}</span>${hasRest?`<span class="rest-badge">休息日</span>`:`<span class="local-badge">${curCat}</span>`}<span class="overview-row-summary">${summary}</span></div><button type="button" class="overview-del-btn" onclick="deleteOverviewDate('${d}',event)">刪除</button></div>${expHtml}</div>`;
+return `<div class="overview-row ${isExpanded?'expanded':''}"><div class="overview-row-head" onclick="toggleOverviewDate('${d}')"><div class="overview-row-main"><span class="overview-row-caret">${isExpanded?'▼':'▶'}</span><span class="overview-date-label">${formatSlashDate(d)}</span><span class="overview-wk-label">${getWeekdayText(d)}</span>${badgeHtml}<span class="overview-row-summary">${summaryText}</span></div><button type="button" class="overview-del-btn" onclick="deleteOverviewDate('${d}',event)">刪除</button></div>${expandedHtml}</div>`;
 }).join(''):'<div class="muted">目前尚無歷史紀錄</div>';
 }
 function renderLibrary(){
-const box=document.getElementById('libraryList');if(!box)return;
+const box=document.getElementById('libraryList');
+if(!box)return;
 box.innerHTML=CATEGORIES.filter(cat=>!isRestCategory(cat)).map(cat=>{
-const list=getCategoryExercises(cat),enc=encodeURIComponent(cat);
-const pills=list.length?list.map(item=>`<span class="pill" draggable="true" ondragstart="handleLibDragStart('${escAttr(cat)}','${escAttr(item)}',event)" ondragend="handleLibDragEnd(event)" ondragover="event.preventDefault()" ondrop="handleLibPillDrop('${escAttr(cat)}','${escAttr(item)}',event)" onclick="switchToLogAndPick('${escAttr(cat)}','${escAttr(item)}')">${item}<button type="button" class="pill-del" onclick="deleteLibraryExercise('${escAttr(cat)}','${escAttr(item)}',event)">✕</button></span>`).join(''):'<span class="muted">尚無動作</span>';
-return `<div style="margin-bottom:14px;"><div class="lib-cat-header"><span class="section-label" style="margin-bottom:0;">${cat}</span><button type="button" class="btn btn-ghost rect-sm-btn" onclick="openAddExerciseForm('${escAttr(cat)}')">＋新增</button></div><div class="lib-add-row hidden" id="lib-add-row-${enc}"><input type="text" placeholder="輸入新動作名稱" onkeydown="if(event.key==='Enter'){event.preventDefault();addExerciseToLibrary('${escAttr(cat)}')}"/><button type="button" class="btn btn-primary rect-sm-btn" onclick="addExerciseToLibrary('${escAttr(cat)}')">加入</button></div><div class="pill-row" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleLibPillDrop('${escAttr(cat)}','',event)">${pills}</div></div>`;
+const list=getCategoryExercises(cat);
+const encoded=encodeURIComponent(cat);
+const pillsHtml=list.length
+?list.map(item=>`<span class="pill" draggable="true" ondragstart="handleLibDragStart('${escAttr(cat)}','${escAttr(item)}',event)" ondragend="handleLibDragEnd(event)" ondragover="event.preventDefault()" ondrop="handleLibPillDrop('${escAttr(cat)}','${escAttr(item)}',event)" onclick="switchToLogAndPick('${escAttr(cat)}','${escAttr(item)}')">${item}<button type="button" class="pill-del" title="刪除動作" onclick="deleteLibraryExercise('${escAttr(cat)}','${escAttr(item)}',event)">✕</button></span>`).join('')
+:'<span class="muted">尚無動作（可新增或拖曳其他分類動作至此）</span>';
+return `<div style="margin-bottom:14px;"><div class="lib-cat-header"><span class="section-label" style="margin-bottom:0;">${cat}</span><button type="button" class="btn btn-ghost rect-sm-btn" onclick="openAddExerciseForm('${escAttr(cat)}')">＋新增</button></div><div class="lib-add-row hidden" id="lib-add-row-${encoded}"><input type="text" placeholder="輸入新動作名稱（例如：壺鈴擺盪）" onkeydown="if(event.key==='Enter'){event.preventDefault();addExerciseToLibrary('${escAttr(cat)}')}"/><button type="button" class="btn btn-primary rect-sm-btn" onclick="addExerciseToLibrary('${escAttr(cat)}')">加入</button></div><div class="pill-row" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleLibPillDrop('${escAttr(cat)}','',event)">${pillsHtml}</div></div>`;
 }).join('');
 }
-function switchToLogAndPick(cat,ex){activeCategory=cat;if(db[selectedDate]&&isDayRecorded(db[selectedDate])){db[selectedDate].category=cat;saveDB()}switchTab('tab-log',document.querySelector('.nav-btn[data-tab="tab-log"]'));renderAll();pickExercise(ex)}
-function parseNum(s){const m=String(s||'').match(/[\d.]+/g);return m?Math.max(...m.map(Number).filter(n=>!Number.isNaN(n))):0}
+function switchToLogAndPick(cat,exName){
+activeCategory=cat;
+if(db[selectedDate]&&isDayRecorded(db[selectedDate])){
+db[selectedDate].category=cat;
+saveDB();
+}
+const logBtn=document.querySelector('.nav-btn[data-tab="tab-log"]');
+switchTab('tab-log',logBtn);
+renderAll();
+pickExercise(exName);
+}
+function parseNum(str){
+if(!str)return 0;
+const nums=String(str).match(/[\d.]+/g);
+return (!nums||!nums.length)?0:Math.max(...nums.map(Number).filter(n=>!Number.isNaN(n)));
+}
 function estimateStrokeCount(name){
-const map={'啞':15,'鈴':13,'槓':10,'握':12,'推':11,'深':11,'蹲':13,'肩':11,'腿':13,'側':11,'坐':7,'式':8,'胸':10,'滑':12,'輪':15,'下':3,'拉':8,'機':16,'械':11,'水':4,'平':5,'划':6,'船':11,'部':11,'捲':14,'腹':10,'重':9,'訓':10,'椅':8,'懸':20,'吊':6,'引':4,'體':23,'向':6,'上':3,'趴':8,'轉':18,'地':6,'雷':13,'管':14,'爆':19,'發':12,'單':12,'軀':18,'幹':12,'旋':11,'哥':10,'本':5,'哈':9,'根':10,'棒':12,'分':4,'反':4,'飛':9,'鳥':11,'大':3,'寬':12,'內':4,'外':5,'收':5,'直':8,'臂':17,'複':14,'合':6,'跑':12,'步':8,'慢':14,'游':12,'泳':8,'間':12,'歇':12};
-return [...String(name||'')].reduce((t,ch)=>t+(map[ch]??(/[\u4e00-\u9fff]/.test(ch)?10:1)),0);
+const strokeMap={'啞':15,'鈴':13,'槓':10,'握':12,'推':11,'深':11,'蹲':13,'肩':11,'腿':13,'側':11,'坐':7,'式':8,'胸':10,'滑':12,'輪':15,'下':3,'拉':8,'機':16,'械':11,'水':4,'平':5,'划':6,'船':11,'部':11,'捲':14,'腹':10,'重':9,'訓':10,'椅':8,'懸':20,'吊':6,'引':4,'體':23,'向':6,'上':3,'趴':8,'Y':1,'轉':18,'地':6,'雷':13,'管':14,'爆':19,'發':12,'單':12,'軀':18,'幹':12,'旋':11,'R':1,'D':1,'L':1,'哥':10,'本':5,'哈':9,'根':10,'棒':12,'分':4,'反':4,'飛':9,'鳥':11,'大':3,'寬':12,'內':4,'外':5,'收':5,'直':8,'臂':17,'複':14,'合':6,'跑':12,'步':8,'慢':14,'游':12,'泳':8,'2':1,'0':1,'間':12,'歇':12};
+let total=0;
+for(const ch of String(name||'')){
+if(strokeMap[ch]!==undefined){total+=strokeMap[ch]}
+else if(/[\u4e00-\u9fff]/.test(ch)){total+=10}
+else{total+=1}
 }
-function compareChartExerciseNames(a,b,occ){
-if(a.includes('啞鈴')!==b.includes('啞鈴'))return a.includes('啞鈴')?-1:1;
-if(a.includes('槓鈴')!==b.includes('槓鈴'))return a.includes('槓鈴')?-1:1;
-if(((occ.get(a)||0)>1)!==((occ.get(b)||0)>1))return (occ.get(a)||0)>1?-1:1;
-const sd=estimateStrokeCount(b)-estimateStrokeCount(a);
-return sd!==0?sd:b.localeCompare(a,'zh-Hant');
+return total;
 }
-function renderChartExerciseOptions(preferred=null){
-const sel=document.getElementById('chartExerciseSelect');if(!sel)return;
-const prev=preferred||sel.value,occ=new Map();
-Object.keys(db).sort().forEach(d=>{const seen=new Set();(db[d].exercises||[]).forEach(e=>{if(e.name&&!seen.has(e.name)){seen.add(e.name);occ.set(e.name,(occ.get(e.name)||0)+1)}})});
-const list=[...occ.keys()].sort((a,b)=>compareChartExerciseNames(a,b,occ));
+function compareChartExerciseNames(a,b,occurrenceMap){
+const aHasDumbbell=a.includes('啞鈴');
+const bHasDumbbell=b.includes('啞鈴');
+if(aHasDumbbell!==bHasDumbbell)return aHasDumbbell?-1:1;
+
+const aHasBarbell=a.includes('槓鈴');
+const bHasBarbell=b.includes('槓鈴');
+if(aHasBarbell!==bHasBarbell)return aHasBarbell?-1:1;
+
+const aDup=(occurrenceMap.get(a)||0)>1;
+const bDup=(occurrenceMap.get(b)||0)>1;
+if(aDup!==bDup)return aDup?-1:1;
+
+const strokeDiff=estimateStrokeCount(b)-estimateStrokeCount(a);
+if(strokeDiff!==0)return strokeDiff;
+
+return b.localeCompare(a,'zh-Hant');
+}
+function renderChartExerciseOptions(preferredName=null){
+const sel=document.getElementById('chartExerciseSelect');
+if(!sel)return;
+const prevVal=preferredName||sel.value;
+const occurrenceMap=new Map();
+Object.keys(db).sort().forEach(d=>{
+const daySeen=new Set();
+(db[d].exercises||[]).forEach(ex=>{
+if(ex.name&&!daySeen.has(ex.name)){
+daySeen.add(ex.name);
+occurrenceMap.set(ex.name,(occurrenceMap.get(ex.name)||0)+1);
+}
+});
+});
+const list=[...occurrenceMap.keys()].sort((a,b)=>compareChartExerciseNames(a,b,occurrenceMap));
 if(!list.length){sel.innerHTML='<option value="">尚無已紀錄動作</option>';renderProgressChart();return}
-sel.innerHTML=list.map(n=>`<option value="${escAttr(n)}">${n}</option>`).join('');
-if(prev&&list.includes(prev))sel.value=prev;
+sel.innerHTML=list.map(name=>`<option value="${escAttr(name)}">${name}</option>`).join('');
+if(prevVal&&list.includes(prevVal))sel.value=prevVal;
 renderProgressChart();
 }
 function renderProgressChart(){
-const box=document.getElementById('progressChartContainer'),name=document.getElementById('chartExerciseSelect')?.value||'';
-if(!box)return;
-if(!name){box.innerHTML='<div class="muted" style="margin-top:8px;">新增訓練紀錄後，這裡會自動顯示重量與總量趨勢曲線。</div>';return}
-const pts=[];
+const container=document.getElementById('progressChartContainer'),sel=document.getElementById('chartExerciseSelect'),targetName=sel?sel.value:'';
+if(!container)return;
+if(!targetName){container.innerHTML='<div class="muted" style="margin-top:8px;">新增訓練紀錄後，這裡會自動顯示重量與總量趨勢曲線。</div>';return}
+const points=[];
 Object.keys(db).sort().forEach(d=>{
-const m=(db[d].exercises||[]).filter(e=>e.name===name);if(!m.length)return;
+const matched=(db[d].exercises||[]).filter(ex=>ex.name===targetName);
+if(!matched.length)return;
 let maxWt=0,totalVol=0,totalReps=0;
-m.forEach(e=>(e.sets||[]).forEach(s=>{const wt=parseNum(s.weight),rp=parseNum(s.reps);if(wt>maxWt)maxWt=wt;totalReps+=rp;totalVol+=wt>0?wt*rp:rp}));
-pts.push({date:d,maxWt,totalVol,totalReps});
+matched.forEach(ex=>{(ex.sets||[]).forEach(s=>{const wt=parseNum(s.weight),rp=parseNum(s.reps);if(wt>maxWt)maxWt=wt;totalReps+=rp;totalVol+=wt>0?wt*rp:rp})});
+points.push({date:d,maxWt,totalVol,totalReps});
 });
-if(!pts.length){box.innerHTML='<div class="muted" style="margin-top:8px;">此動作尚無數據</div>';return}
-const W=320,H=140,pL=32,pR=14,pT=14,pB=24,pW=W-pL-pR,pH=H-pT-pB,mW=Math.max(...pts.map(p=>p.maxWt),1),mV=Math.max(...pts.map(p=>p.totalVol),1);
-const x=i=>pts.length===1?pL+pW/2:pL+(i/(pts.length-1))*pW,yW=v=>pT+pH-(v/mW)*pH,yV=v=>pT+pH-(v/mV)*pH;
-const first=pts[0],latest=pts[pts.length-1],best=Math.max(...pts.map(p=>p.maxWt)),diff=+(latest.maxWt-first.maxWt).toFixed(1);
-box.innerHTML=`<div class="chart-wrap"><div class="chart-legend"><span><i class="legend-dot" style="background:#22d3ee;"></i>最高重量 (kg)</span><span><i class="legend-dot" style="background:#a3e635;"></i>單次總訓練量</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;"><line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H-pB}" stroke="#273749"/><line x1="${pL}" y1="${H-pB}" x2="${W-pR}" y2="${H-pB}" stroke="#273749"/><text x="${pL-4}" y="${pT+4}" fill="#8fa3b8" font-size="8" text-anchor="end">${mW}</text><text x="${pL-4}" y="${H-pB}" fill="#8fa3b8" font-size="8" text-anchor="end">0</text>${pts.length>1?`<polyline fill="none" stroke="#a3e635" stroke-width="1.8" stroke-dasharray="4 3" points="${pts.map((p,i)=>`${x(i).toFixed(1)},${yV(p.totalVol).toFixed(1)}`).join(' ')}"/>`:''}${pts.length>1?`<polyline fill="none" stroke="#22d3ee" stroke-width="2.2" points="${pts.map((p,i)=>`${x(i).toFixed(1)},${yW(p.maxWt).toFixed(1)}`).join(' ')}"/>`:''}${pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${yV(p.totalVol).toFixed(1)}" r="2.8" fill="#a3e635"/><circle cx="${x(i).toFixed(1)}" cy="${yW(p.maxWt).toFixed(1)}" r="3.5" fill="#22d3ee"/><text x="${x(i).toFixed(1)}" y="${Math.max(10,yW(p.maxWt)-6).toFixed(1)}" fill="#eef4fa" font-size="9" text-anchor="middle">${p.maxWt||p.totalReps}</text>`).join('')}${pts.map((p,i)=>(pts.length>6&&i!==0&&i!==pts.length-1&&i%Math.ceil(pts.length/4)!==0)?'':`<text x="${x(i).toFixed(1)}" y="${H-6}" fill="#8fa3b8" font-size="9" text-anchor="middle">${p.date.slice(5)}</text>`).join('')}</svg><div class="chart-stats"><div class="stat-box"><div class="val">${best} kg</div><div class="lbl">歷史最高重</div></div><div class="stat-box"><div class="val">${latest.maxWt} kg</div><div class="lbl">最近一次</div></div><div class="stat-box"><div class="val" style="color:${diff>=0?'var(--accent-2)':'var(--danger)'};">${diff>0?`+${diff}kg`:`${diff}kg`}</div><div class="lbl">首末變化</div></div></div></div>`;
+if(!points.length){container.innerHTML='<div class="muted" style="margin-top:8px;">此動作尚無數據</div>';return}
+const W=320,H=140,padL=32,padR=14,padT=14,padB=24,plotW=W-padL-padR,plotH=H-padT-padB;
+const maxWeightVal=Math.max(...points.map(p=>p.maxWt),1),maxVolVal=Math.max(...points.map(p=>p.totalVol),1);
+const getX=i=>points.length===1?padL+plotW/2:padL+(i/(points.length-1))*plotW;
+const getYWeight=v=>padT+plotH-(v/maxWeightVal)*plotH;
+const getYVol=v=>padT+plotH-(v/maxVolVal)*plotH;
+const weightLine=points.map((p,i)=>`${getX(i).toFixed(1)},${getYWeight(p.maxWt).toFixed(1)}`).join(' ');
+const volLine=points.map((p,i)=>`${getX(i).toFixed(1)},${getYVol(p.totalVol).toFixed(1)}`).join(' ');
+const weightDots=points.map((p,i)=>`<circle cx="${getX(i).toFixed(1)}" cy="${getYWeight(p.maxWt).toFixed(1)}" r="3.5" fill="#22d3ee"/><text x="${getX(i).toFixed(1)}" y="${Math.max(10,getYWeight(p.maxWt)-6).toFixed(1)}" fill="#eef4fa" font-size="9" text-anchor="middle">${p.maxWt||p.totalReps}</text>`).join('');
+const volDots=points.map((p,i)=>`<circle cx="${getX(i).toFixed(1)}" cy="${getYVol(p.totalVol).toFixed(1)}" r="2.8" fill="#a3e635"/>`).join('');
+const xLabels=points.map((p,i)=>(points.length>6&&i!==0&&i!==points.length-1&&i%Math.ceil(points.length/4)!==0)?'':`<text x="${getX(i).toFixed(1)}" y="${H-6}" fill="#8fa3b8" font-size="9" text-anchor="middle">${p.date.slice(5)}</text>`).join('');
+const first=points[0],latest=points[points.length-1],bestWt=Math.max(...points.map(p=>p.maxWt)),diffWt=+(latest.maxWt-first.maxWt).toFixed(1),diffText=diffWt>0?`+${diffWt}kg`:`${diffWt}kg`;
+container.innerHTML=`<div class="chart-wrap"><div class="chart-legend"><span><i class="legend-dot" style="background:#22d3ee;"></i>最高重量 (kg)</span><span><i class="legend-dot" style="background:#a3e635;"></i>單次總訓練量</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;"><line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#273749" stroke-width="1"/><line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#273749" stroke-width="1"/><text x="${padL-4}" y="${padT+4}" fill="#8fa3b8" font-size="8" text-anchor="end">${maxWeightVal}</text><text x="${padL-4}" y="${H-padB}" fill="#8fa3b8" font-size="8" text-anchor="end">0</text>${points.length>1?`<polyline fill="none" stroke="#a3e635" stroke-width="1.8" stroke-dasharray="4 3" points="${volLine}"/>`:''}${points.length>1?`<polyline fill="none" stroke="#22d3ee" stroke-width="2.2" points="${weightLine}"/>`:''}${volDots}${weightDots}${xLabels}</svg><div class="chart-stats"><div class="stat-box"><div class="val">${bestWt} kg</div><div class="lbl">歷史最高重</div></div><div class="stat-box"><div class="val">${latest.maxWt} kg</div><div class="lbl">最近一次</div></div><div class="stat-box"><div class="val" style="color:${diffWt>=0?'var(--accent-2)':'var(--danger)'};">${diffText}</div><div class="lbl">首末變化</div></div></div></div>`;
 }
-function buildBackupPayload(){return {version:2,updatedAt:new Date().toISOString(),data:db,customPool:sanitizeCustomPool(customExercisePool),hiddenPool:normalizeHiddenPool(hiddenExercisePool)}}
-function extractImportedBundle(p){
-if(!p||typeof p!=='object'||Array.isArray(p))return null;
-if('data' in p||'customPool' in p)return {data:cleanEmptyRecords(p.data||{}),customPool:sanitizeCustomPool(p.customPool||{}),hiddenPool:normalizeHiddenPool(p.hiddenPool||{})};
-return {data:cleanEmptyRecords(p),customPool:{},hiddenPool:{}};
+function buildBackupPayload(){
+return {
+version:2,
+updatedAt:new Date().toISOString(),
+data:db,
+customPool:sanitizeCustomPool(customExercisePool),
+hiddenPool:normalizeHiddenPool(hiddenExercisePool)
+};
 }
-function renderJSONPreview(){const el=document.getElementById('jsonPreview');if(el)el.textContent=JSON.stringify(buildBackupPayload(),null,2)}
-function exportJSON(){const url=URL.createObjectURL(new Blob([JSON.stringify(buildBackupPayload(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`運動紀錄備份_${formatToday()}.json`;a.click();URL.revokeObjectURL(url)}
-function importJSON(e){
-const f=e.target.files[0];if(!f)return;
-const r=new FileReader();
-r.onload=ev=>{try{const b=extractImportedBundle(JSON.parse(ev.target.result));if(!b)throw 0;db={...b.data,...db};saveCustomPool(mergeCustomPools(customExercisePool,b.customPool));saveHiddenPool(b.hiddenPool);saveDB();renderAll();alert('已匯入備份資料與動作庫設定')}catch{alert('JSON 格式不正確')}};
-r.readAsText(f);e.target.value='';
+function extractImportedBundle(parsed){
+if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return null;
+const hasExplicitBundle=Object.prototype.hasOwnProperty.call(parsed,'data')||Object.prototype.hasOwnProperty.call(parsed,'customPool');
+if(hasExplicitBundle){
+const rawData=parsed.data&&typeof parsed.data==='object'&&!Array.isArray(parsed.data)?parsed.data:{};
+const rawPool=parsed.customPool&&typeof parsed.customPool==='object'&&!Array.isArray(parsed.customPool)?parsed.customPool:{};
+const rawHidden=parsed.hiddenPool&&typeof parsed.hiddenPool==='object'&&!Array.isArray(parsed.hiddenPool)?parsed.hiddenPool:{};
+return {data:cleanEmptyRecords(rawData),customPool:sanitizeCustomPool(rawPool),hiddenPool:normalizeHiddenPool(rawHidden)};
 }
-function clearAllData(){if(!confirm('確定要清空本機所有運動紀錄嗎？'))return;db={};saveDB();renderAll()}
-function switchTab(id,btn){['tab-log','tab-overview','tab-library','tab-chart','tab-storage'].forEach(k=>document.getElementById(k)?.classList.toggle('hidden',k!==id));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));btn?.classList.add('active')}
-let swMs=0,swTick=0,swId=null;
-function formatStopwatch(ms){const h=Math.floor(Math.max(0,ms)/10),s=Math.floor(h/100);return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}:${String(h%100).padStart(2,'0')}`}
-function syncStopwatchUI(){const cur=swId?swMs+(performance.now()-swTick):swMs;const b=document.getElementById('timerToggleBtn');if(b)b.textContent=swId?'❚❚':'▶';const n=document.getElementById('timerDisplay');if(n)n.textContent=formatStopwatch(cur)}
-function resetTimer(){clearInterval(swId);swId=null;swMs=0;swTick=0;syncStopwatchUI()}
-function toggleTimer(){if(swId){swMs+=performance.now()-swTick;clearInterval(swId);swId=null;syncStopwatchUI()}else{swTick=performance.now();swId=setInterval(syncStopwatchUI,50);syncStopwatchUI()}}
-function renderAll(){try{renderStorageCandidates();renderDateStrip();renderCategories();renderDayEntries();renderOverview();renderLibrary();renderChartExerciseOptions();renderJSONPreview()}catch(err){document.body.innerHTML=`<div style="padding:20px;color:#eef4fa;">渲染發生錯誤：${err.message||err}</div>`}}
+return {data:cleanEmptyRecords(parsed),customPool:{},hiddenPool:{}};
+}
+function renderJSONPreview(){
+const el=document.getElementById('jsonPreview');
+if(el)el.textContent=JSON.stringify(buildBackupPayload(),null,2);
+}
+function exportJSON(){
+const blob=new Blob([JSON.stringify(buildBackupPayload(),null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;a.download=`運動紀錄備份_${formatToday()}.json`;a.click();
+URL.revokeObjectURL(url);
+}
+function importJSON(event){
+const file=event.target.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=e=>{
+try{
+const parsed=JSON.parse(e.target.result);
+const bundle=extractImportedBundle(parsed);
+if(!bundle)throw new Error();
+db={...bundle.data,...db};
+saveCustomPool(mergeCustomPools(customExercisePool,bundle.customPool));
+saveHiddenPool(bundle.hiddenPool);
+saveDB();renderAll();alert('已匯入備份資料與動作庫設定');
+}catch{alert('JSON 格式不正確')}
+};
+reader.readAsText(file);event.target.value='';
+}
+function clearAllData(){
+if(!confirm('確定要清空本機所有運動紀錄嗎？建議先匯出備份。'))return;
+db={};saveDB();renderAll();
+}
+function switchTab(tabId,btn){
+['tab-log','tab-overview','tab-library','tab-chart','tab-storage'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',id!==tabId)});
+document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+}
+let stopwatchElapsedMs=0,stopwatchLastTick=0,stopwatchId=null;
+function formatStopwatch(ms){
+const totalHundredths=Math.floor(Math.max(0,ms)/10);
+const hundredths=totalHundredths%100;
+const totalSec=Math.floor(totalHundredths/100);
+const secs=totalSec%60;
+const mins=Math.floor(totalSec/60);
+return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}:${String(hundredths).padStart(2,'0')}`;
+}
+function getCurrentStopwatchMs(){
+return stopwatchId?(stopwatchElapsedMs+(performance.now()-stopwatchLastTick)):stopwatchElapsedMs;
+}
+function syncStopwatchUI(){
+const isRunning=Boolean(stopwatchId),btn=document.getElementById('timerToggleBtn'),numEl=document.getElementById('timerDisplay');
+if(btn){btn.textContent=isRunning?'❚❚':'▶';btn.setAttribute('aria-label',isRunning?'暫停碼表':'開始碼表')}
+if(numEl)numEl.textContent=formatStopwatch(getCurrentStopwatchMs());
+}
+function resetTimer(){clearInterval(stopwatchId);stopwatchId=null;stopwatchElapsedMs=0;stopwatchLastTick=0;syncStopwatchUI()}
+function toggleTimer(){
+if(stopwatchId){
+stopwatchElapsedMs+=performance.now()-stopwatchLastTick;
+clearInterval(stopwatchId);stopwatchId=null;stopwatchLastTick=0;syncStopwatchUI();
+}else{
+stopwatchLastTick=performance.now();
+stopwatchId=setInterval(syncStopwatchUI,50);
+syncStopwatchUI();
+}
+}
+function renderAll(){
+try{
+renderStorageCandidates();renderDateStrip();renderCategories();renderDayEntries();
+renderOverview();renderLibrary();renderChartExerciseOptions();renderJSONPreview();
+}catch(err){document.body.innerHTML=`<div style="padding:20px;color:#eef4fa;font-family:sans-serif;">渲染發生錯誤：${err&&err.message?err.message:err}</div>`}
+}
 setupPWA();resetSetsUI(3);syncStopwatchUI();renderAll();
 </script>
 </body>
