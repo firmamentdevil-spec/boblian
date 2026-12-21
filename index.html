@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="運動紀錄"/>
 <title>運動紀錄 App</title>
 <link id="dynamicManifest" rel="manifest" href=""/>
-<link id="dynamicFavicon" rel="icon" type="image/png" href=""/>
-<link id="dynamicAppleIcon" rel="apple-touch-icon" href=""/>
+<link id="dynamicFavicon" rel="icon" type="image/png" href="./戴紅白頭帶的奔跑橘貓.png"/>
+<link id="dynamicAppleIcon" rel="apple-touch-icon" href="./戴紅白頭帶的奔跑橘貓.png"/>
 <style>
 :root{--bg:#0b1117;--surface:#131c26;--surface-2:#1b2735;--border:#273749;--text:#eef4fa;--muted:#8fa3b8;--accent:#22d3ee;--accent-2:#a3e635;--orange:#fb923c;--danger:#f87171;--radius:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -202,14 +202,14 @@ input:focus,select:focus{border-color:var(--accent)}
 </div>
 <div class="card-title" style="margin-bottom:8px;">安裝到手機與 App 圖示</div>
 <div class="app-icon-preview-box">
-<div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" alt="紅白頭帶奔跑橘貓圖示"/></div>
+<div class="app-icon-frame"><img id="appIconPreviewImg" class="app-icon-img" src="./戴紅白頭帶的奔跑橘貓.png" alt="戴紅白頭帶的奔跑橘貓.png"/></div>
 <div style="flex:1;min-width:0;">
-<div style="font-size:13px;font-weight:700;margin-bottom:4px;">透明背景 · 紅白頭帶奔跑橘貓</div>
-<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">本機繪製透明底圖示；若舊捷徑殘留舊圖示，請移除舊捷徑後再安裝。</div>
+<div style="font-size:13px;font-weight:700;margin-bottom:4px;">原始圖檔 · 戴紅白頭帶的奔跑橘貓.png</div>
+<div class="muted" id="pwaInstallHint" style="margin-bottom:8px;">將 PNG 放同目錄即可載入；也可點「選取本機 PNG」存入本機離線使用。</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 <button type="button" class="btn btn-primary btn-pill-label" id="cardInstallBtn" onclick="installPWAApp()">📲 安裝到手機主畫面</button>
-<button type="button" class="btn btn-ghost btn-pill-label" onclick="downloadAppIconPNG(512)">下載 512 PNG</button>
-<button type="button" class="btn btn-ghost btn-pill-label" onclick="downloadAppIconPNG(192)">下載 192 PNG</button>
+<label class="btn btn-ghost btn-pill-label" style="cursor:pointer;">選取本機 PNG<input type="file" accept="image/png,image/webp,image/jpeg" style="display:none;" onchange="importLocalIcon(event)"/></label>
+<button type="button" class="btn btn-ghost btn-pill-label" onclick="clearLocalIcon()">重設為同目錄檔名</button>
 </div>
 </div>
 </div>
@@ -243,9 +243,10 @@ const DEFAULT_EXERCISE_POOL={
 const STORAGE_KEY='personal_workout_log_v1';
 const CUSTOM_POOL_KEY='personal_workout_custom_pool_v1';
 const HIDDEN_POOL_KEY='personal_workout_hidden_pool_v1';
+const CUSTOM_ICON_KEY='personal_workout_icon_data_url_v1';
+const DEFAULT_ICON_SRC='./戴紅白頭帶的奔跑橘貓.png';
 const WK_NAMES=['日','一','二','三','四','五','六'];
 let deferredInstallPrompt=null;
-const iconCache={};
 function isRestCategory(cat){return cat==='低強度/休息'||cat==='休息日'||cat==='休息'}
 function normalizeHiddenPool(rawHidden){
 const hidden={};
@@ -349,41 +350,35 @@ if(Array.isArray(nextHidden[targetCat])){nextHidden[targetCat]=nextHidden[target
 draggedLibItem=null;renderLibrary();renderCategories();
 }
 function toBase64UTF8(str){const bytes=new TextEncoder().encode(str);let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin)}
-function drawOrangeWhiteCatIcon(size=512){
-if(iconCache[size])return iconCache[size];
-const c=document.createElement('canvas');c.width=size;c.height=size;
-const ctx=c.getContext('2d');ctx.clearRect(0,0,size,size);
-const s=size/512;ctx.save();ctx.scale(s,s);
-const ink='#4a1408',orange='#f97316',stripe='#ea580c',white='#ffffff',pink='#f472b6',red='#ef4444';
-ctx.lineCap='round';ctx.lineJoin='round';
-ctx.beginPath();ctx.moveTo(132,340);ctx.bezierCurveTo(72,350,42,315,52,282);ctx.bezierCurveTo(60,256,88,266,95,292);ctx.bezierCurveTo(100,310,120,308,144,300);ctx.closePath();
-ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=stripe;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(72,272);ctx.lineTo(80,316);ctx.moveTo(96,294);ctx.lineTo(102,334);ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(244,442,36,24,-0.32,0,Math.PI*2);ctx.fillStyle=orange;ctx.fill();ctx.save();ctx.clip();ctx.fillStyle=white;ctx.fillRect(195,436,90,45);ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(166,418,42,27,-0.48,0,Math.PI*2);ctx.fillStyle=white;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(395,232);ctx.bezierCurveTo(432,192,476,204,468,242);ctx.bezierCurveTo(462,272,424,292,396,280);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(276,318,146,126,-0.42,0,Math.PI*2);ctx.fillStyle=orange;ctx.fill();ctx.save();ctx.clip();ctx.beginPath();ctx.ellipse(326,348,118,108,-0.38,0,Math.PI*2);ctx.fillStyle=white;ctx.fill();ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=12;ctx.stroke();
-ctx.beginPath();ctx.moveTo(232,262);ctx.bezierCurveTo(286,256,344,274,344,306);ctx.bezierCurveTo(344,334,284,336,232,312);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(212,126);ctx.quadraticCurveTo(206,52,228,48);ctx.quadraticCurveTo(256,46,282,86);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.moveTo(336,74);ctx.quadraticCurveTo(364,30,384,34);ctx.quadraticCurveTo(402,38,396,106);ctx.fillStyle=orange;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=11;ctx.stroke();
-ctx.beginPath();ctx.ellipse(314,162,116,96,-0.08,0,Math.PI*2);ctx.fillStyle=orange;ctx.fill();ctx.save();ctx.clip();ctx.beginPath();ctx.moveTo(326,84);ctx.quadraticCurveTo(348,136,432,148);ctx.lineTo(432,268);ctx.lineTo(192,268);ctx.lineTo(192,166);ctx.quadraticCurveTo(294,158,326,84);ctx.fillStyle=white;ctx.fill();ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=12;ctx.stroke();
-ctx.beginPath();ctx.moveTo(206,134);ctx.quadraticCurveTo(314,96,424,126);ctx.lineWidth=26;ctx.strokeStyle=white;ctx.stroke();ctx.lineWidth=12;ctx.strokeStyle=red;ctx.stroke();
-ctx.beginPath();ctx.moveTo(222,136);ctx.lineTo(132,190);ctx.lineTo(162,216);ctx.lineWidth=18;ctx.strokeStyle=white;ctx.stroke();ctx.lineWidth=8;ctx.strokeStyle=red;ctx.stroke();
-ctx.fillStyle=ink;ctx.beginPath();ctx.arc(286,164,17,0,Math.PI*2);ctx.arc(372,154,17,0,Math.PI*2);ctx.fill();
-ctx.fillStyle=white;ctx.beginPath();ctx.arc(281,158,6,0,Math.PI*2);ctx.arc(367,148,6,0,Math.PI*2);ctx.fill();
-ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(332,160,8,5.5,-0.1,0,Math.PI*2);ctx.fill();
-ctx.strokeStyle=ink;ctx.lineWidth=6.5;ctx.beginPath();ctx.moveTo(332,165);ctx.quadraticCurveTo(328,178,318,174);ctx.moveTo(332,165);ctx.quadraticCurveTo(340,177,348,170);ctx.stroke();
-ctx.restore();
-const url=c.toDataURL('image/png');iconCache[size]=url;return url;
+function getIconSrc(){
+try{const saved=localStorage.getItem(CUSTOM_ICON_KEY);if(saved&&saved.startsWith('data:image/'))return saved}catch{}
+return DEFAULT_ICON_SRC;
+}
+function importLocalIcon(e){
+const f=e.target.files?.[0];if(!f)return;
+const r=new FileReader();
+r.onload=ev=>{
+const url=String(ev.target?.result||'');
+if(!url.startsWith('data:image/'))return;
+try{localStorage.setItem(CUSTOM_ICON_KEY,url)}catch{return alert('圖檔過大，無法存入 localStorage，請改放同目錄 PNG')}
+setupPWA();alert('已載入原始圖檔並更新 App 圖示');
+};
+r.readAsDataURL(f);e.target.value='';
+}
+function clearLocalIcon(){
+try{localStorage.removeItem(CUSTOM_ICON_KEY)}catch{}
+setupPWA();
 }
 function setupPWA(){
 try{
-const icon192=drawOrangeWhiteCatIcon(192),icon512=drawOrangeWhiteCatIcon(512);
-const preview=document.getElementById('appIconPreviewImg');if(preview)preview.src=icon512;
-document.getElementById('dynamicFavicon').href=icon192;
-document.getElementById('dynamicAppleIcon').href=icon192;
+const iconSrc=getIconSrc();
+const preview=document.getElementById('appIconPreviewImg');
+if(preview){preview.src=iconSrc;preview.onerror=()=>{preview.removeAttribute('src')}}
+document.getElementById('dynamicFavicon').href=iconSrc;
+document.getElementById('dynamicAppleIcon').href=iconSrc;
 const baseUrl=location.origin+location.pathname;
 const scopeUrl=location.pathname.endsWith('/')?baseUrl:(location.origin+location.pathname.substring(0,location.pathname.lastIndexOf('/')+1));
-const manifestObj={id:baseUrl,name:'運動紀錄 App',short_name:'運動紀錄',description:'個人重量訓練、衝浪與間歇運動紀錄',start_url:baseUrl,scope:scopeUrl,display:'standalone',orientation:'portrait',background_color:'#0b1117',theme_color:'#0b1117',icons:[{src:icon192,sizes:'192x192',type:'image/png',purpose:'any'},{src:icon512,sizes:'512x512',type:'image/png',purpose:'any'}]};
+const manifestObj={id:baseUrl,name:'運動紀錄 App',short_name:'運動紀錄',description:'個人重量訓練、衝浪與間歇運動紀錄',start_url:baseUrl,scope:scopeUrl,display:'standalone',orientation:'portrait',background_color:'#0b1117',theme_color:'#0b1117',icons:[{src:iconSrc,sizes:'192x192',type:'image/png',purpose:'any'},{src:iconSrc,sizes:'512x512',type:'image/png',purpose:'any'}]};
 document.getElementById('dynamicManifest').href='data:application/manifest+json;base64,'+toBase64UTF8(JSON.stringify(manifestObj));
 }catch{}
 const isStandalone=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone===true;
@@ -399,7 +394,6 @@ async function installPWAApp(){
 if(deferredInstallPrompt){deferredInstallPrompt.prompt();const c=await deferredInstallPrompt.userChoice;if(c?.outcome==='accepted')deferredInstallPrompt=null;return}
 alert(/iPad|iPhone|iPod/.test(navigator.userAgent)?'請先移除舊捷徑，再點選 Safari「分享」→「加入主畫面」。':'請點選瀏覽器「⋮」→「加到主畫面」或「安裝應用程式」。');
 }
-function downloadAppIconPNG(size=512){const a=document.createElement('a');a.href=drawOrangeWhiteCatIcon(size);a.download=`workout-cat-transparent-${size}.png`;a.click()}
 function formatToday(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
 function formatSlashDate(d){const p=String(d||'').split('-');return p.length===3?`${p[0]}/${p[1]}/${p[2]}`:(d||'')}
 function getWeekdayText(d){const dt=new Date(d+'T00:00:00');return Number.isNaN(dt.getTime())?'':`週${WK_NAMES[dt.getDay()]}`}
@@ -421,7 +415,7 @@ const list=[];
 try{
 for(let i=0;i<localStorage.length;i++){
 const k=localStorage.key(i);
-if(!k||!k.startsWith(STORAGE_KEY)||k===CUSTOM_POOL_KEY||k===HIDDEN_POOL_KEY)continue;
+if(!k||!k.startsWith(STORAGE_KEY)||k===CUSTOM_POOL_KEY||k===HIDDEN_POOL_KEY||k===CUSTOM_ICON_KEY)continue;
 try{const cleaned=cleanEmptyRecords(JSON.parse(localStorage.getItem(k)||'{}'));const c=Object.keys(cleaned).length;if(c)list.push({key:k,label:k===STORAGE_KEY?'純本機主紀錄':k,dayCount:c})}catch{}
 }
 }catch{}
